@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Niet Beweegt — concepts de restauration et d'expériences · nassdb75</title>
+<meta name="description" content="Die Niet Beweegt : Bowkit Burger, Juice Bar, Sea Runner et l'app DNB Order. Concepts pilotés par les outils numériques nassdb75.">
+<style>
+:root{--nuit:#0b0f1c;--nuit2:#131a2e;--carte:#182039;--rouge:#d01c2b;--rouge2:#ff3b4a;--or:#d4af37;--texte:#eef0f6;--gris:#9aa3b8;--ligne:#2a3354}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--nuit);color:var(--texte);line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,15,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--ligne)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--rouge2)}
+nav ul{display:flex;gap:18px;list-style:none;font-size:.88rem;color:var(--gris);flex-wrap:wrap}
+nav a{text-decoration:none}nav a:hover{color:var(--texte)}
+.hero{position:relative;overflow:hidden;padding:110px 0 90px;background:radial-gradient(1200px 500px at 80% -10%,rgba(208,28,43,.35),transparent 60%),radial-gradient(800px 400px at 0% 110%,rgba(212,175,55,.18),transparent 60%),var(--nuit)}
+.eyebrow{color:var(--or);font-weight:700;letter-spacing:3px;font-size:.78rem;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.02;margin:14px 0 18px;font-weight:900;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,var(--rouge2),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.15rem;color:#c9cfdd;max-width:700px}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.tag{border:1px solid var(--ligne);background:var(--nuit2);padding:7px 14px;border-radius:999px;font-size:.85rem}
+.btns{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none}
+.btn.p{background:var(--rouge);box-shadow:0 10px 30px rgba(208,28,43,.35)}.btn.s{border:1px solid var(--ligne)}
+section{padding:80px 0;border-top:1px solid var(--ligne)}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:850;margin:8px 0 12px;letter-spacing:-.5px}
+.sub{color:var(--gris);max-width:760px;margin-bottom:34px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:linear-gradient(180deg,var(--carte),var(--nuit2));border:1px solid var(--ligne);border-radius:18px;padding:24px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#3c4a7a}
+.card h3{font-size:1.12rem;margin:10px 0 8px}.card p,.card li{color:#c4cad8;font-size:.94rem}
+.card ul{padding-left:18px;margin-top:6px}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(208,28,43,.15);color:var(--rouge2)}
+.ico.or{background:rgba(212,175,55,.14);color:var(--or)}
+.ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(212,175,55,.15);color:var(--or)}
+.pill.r{background:rgba(208,28,43,.16);color:var(--rouge2)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:1px dashed var(--ligne);border-radius:14px;background:var(--nuit2)}
+.item b{display:block}.item small{color:var(--gris)}.prix{color:var(--or);font-weight:800;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.93rem;overflow:hidden;border-radius:14px}
+th{background:var(--carte);text-align:left;padding:12px;color:var(--or);font-weight:700}
+td{padding:12px;border-top:1px solid var(--ligne);color:#cfd4e1}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.step{flex:1 1 150px;background:var(--nuit2);border:1px solid var(--ligne);border-radius:14px;padding:14px;text-align:center;font-size:.9rem}
+.step b{display:block;color:var(--rouge2);font-size:1.4rem}
+.arrow{color:var(--or);font-size:1.3rem}
+.sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:end}
+.sim label{font-size:.85rem;color:var(--gris);display:block;margin-bottom:6px}
+.sim input[type=range]{width:100%;accent-color:var(--rouge)}
+.val{font-weight:800;font-size:1.2rem}
+.big{font-size:2.4rem;font-weight:900;color:var(--or)}
+.note{font-size:.8rem;color:var(--gris);margin-top:10px}
+.time{position:relative;padding-left:28px}
+.time:before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--rouge),var(--or))}
+.ti{position:relative;margin-bottom:22px}
+.ti:before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--nuit);border:3px solid var(--rouge2)}
+.ti h4{font-size:1.02rem}.ti p{color:#c4cad8;font-size:.93rem}
+.kpi{text-align:center}.kpi b{display:block;font-size:1.7rem;color:var(--rouge2)}
+footer{padding:40px 0;color:var(--gris);font-size:.82rem;border-top:1px solid var(--ligne)}
+@media print{nav{display:none}section,.hero{padding:36px 0;break-inside:avoid-page}.card:hover{transform:none}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.logos .lg{background:#070a14;border:1px solid var(--ligne);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:center}
+.logos svg{width:100%;height:auto;max-height:170px}
+.sw{display:flex;gap:12px;flex-wrap:wrap}.sw div{flex:1 1 150px;border-radius:14px;padding:16px;border:1px solid var(--ligne);font-size:.85rem}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.box{border:1px solid var(--ligne);border-radius:14px;padding:14px;background:var(--nuit2)}
+.box h4{color:var(--or);font-size:.95rem;margin-bottom:6px}.box p{font-size:.86rem;color:#c4cad8}
+.mode{border-top:3px solid var(--rouge2)}
+.phone{max-width:300px;margin:0 auto;border:10px solid #1d2440;border-radius:36px;background:#0f1428;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.phone .t{display:flex;gap:6px;margin:10px 0}.phone .t span{flex:1;text-align:center;font-size:.72rem;padding:7px 4px;border-radius:9px;background:#1a2140;color:var(--gris)}
+.phone .t span.on{background:var(--rouge);color:#fff}
+.phone .it{display:flex;justify-content:space-between;font-size:.82rem;padding:9px 0;border-bottom:1px solid var(--ligne)}
+.phone .cta{margin-top:12px;background:var(--rouge);text-align:center;border-radius:12px;padding:11px;font-weight:800;font-size:.9rem}
+.phone .map{height:90px;border-radius:12px;margin-top:10px;background:radial-gradient(circle at 70% 40%,rgba(208,28,43,.55) 0 7px,transparent 8px),repeating-linear-gradient(160deg,#12305a 0 10px,#0f2a50 10px 20px);display:flex;align-items:flex-end;padding:8px;font-size:.72rem;color:#cfe}
+.src{font-size:.8rem;color:var(--gris)}.src a{color:var(--or)}
+</style></head><body>
+<nav><div class="wrap"><div class="logo">nassdb75 <b>×</b> DNB</div><ul><li><a href="#concepts">Concepts</a></li><li><a href="#outils">Outils</a></li><li><a href="#app">Application</a></li><li><a href="#contact">Partenaires</a></li><li><a href="index.html">Accueil nassdb75</a></li></ul></div></nav>
+<header class="hero"><div class="wrap"><div class="eyebrow">nassdb75 · Concepts</div>
+<h1>Die Niet <span>Beweegt</span></h1>
+<p class="lead">Des concepts de restauration, de boissons et d'expériences, du camion jusqu'au yacht, pilotés par les outils numériques nassdb75.</p>
+<div class="tags"><span class="tag">🍔 Bowkit Burger</span><span class="tag">🍹 Juice Bar</span><span class="tag">🛥️ Sea Runner</span><span class="tag">📱 DNB Order</span></div>
+<div class="btns"><a class="btn p" href="#contact">Devenir partenaire</a><a class="btn s" href="#outils">Voir les outils</a></div></div></header>
+<section id="concepts"><div class="wrap"><span class="pill">Les marques</span><h2>Un groupe, plusieurs concepts</h2>
+<div class="logos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px"><div class="lg"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><defs><linearGradient id='gr1' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3b4a'/><stop offset='1' stop-color='#d01c2b'/></linearGradient>
+<linearGradient id='go1' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d26a'/><stop offset='1' stop-color='#d4af37'/></linearGradient></defs>
+<rect width='240' height='240' rx='40' fill='#0b0f1c'/>
+<circle cx='120' cy='112' r='86' fill='none' stroke='url(#go1)' stroke-width='5'/>
+<path d='M120 46 L176 66 V112 C176 148 152 172 120 186 C88 172 64 148 64 112 V66 Z' fill='url(#gr1)'/>
+<text x='120' y='126' text-anchor='middle' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='900' font-size='40' fill='#eef0f6' letter-spacing='1'>DNB</text>
+<path d='M86 146 q8 -6 17 0 t17 0 t17 0 t17 0' fill='none' stroke='#d4af37' stroke-width='3.5' stroke-linecap='round'/>
+<text x='120' y='224' text-anchor='middle' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='700' font-size='13' fill='#d4af37' letter-spacing='4'>DIE NIET BEWEEGT</text></svg></div><div class="lg"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200'><defs><linearGradient id='gr2' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3b4a'/><stop offset='1' stop-color='#d01c2b'/></linearGradient>
+<linearGradient id='go2' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d26a'/><stop offset='1' stop-color='#d4af37'/></linearGradient></defs>
+<rect width='480' height='200' rx='32' fill='#0b0f1c'/>
+<g transform='translate(40,38)'><path d='M8 52 C8 18 112 18 112 52 Z' fill='url(#go2)'/>
+<circle cx='40' cy='36' r='3' fill='#0b0f1c'/><circle cx='62' cy='30' r='3' fill='#0b0f1c'/><circle cx='82' cy='38' r='3' fill='#0b0f1c'/>
+<rect x='2' y='60' width='116' height='18' rx='9' fill='url(#gr2)'/>
+<path d='M6 84 h108 l-8 10 l-10 -8 l-10 8 l-10 -8 l-10 8 l-10 -8 l-10 8 l-10 -8 l-10 8 l-10 -8 z' fill='#d4af37' opacity='.85'/>
+<rect x='8' y='100' width='104' height='22' rx='11' fill='url(#go2)'/></g>
+<text x='190' y='108' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='900' font-size='52' fill='#eef0f6' letter-spacing='1'>BOWKIT</text>
+<text x='193' y='142' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='700' font-size='20' fill='#d4af37' letter-spacing='9'>BURGER</text>
+<text x='193' y='170' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-size='13' fill='#9aa3b8' letter-spacing='1'>Big taste. Smart street food.</text></svg></div><div class="lg"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200'><defs><linearGradient id='gr3' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3b4a'/><stop offset='1' stop-color='#d01c2b'/></linearGradient>
+<linearGradient id='go3' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d26a'/><stop offset='1' stop-color='#d4af37'/></linearGradient></defs>
+<rect width='480' height='200' rx='32' fill='#0b0f1c'/>
+<g transform='translate(100,100)'><circle r='62' fill='url(#go3)'/><circle r='52' fill='#0b0f1c'/>
+<g fill='#d4af37' opacity='.9'><path d='M0 0 L48.0 0.0 A48 48 0 0 1 33.9 33.9 Z' transform='scale(.86)'/><path d='M0 0 L33.9 33.9 A48 48 0 0 1 -0.0 48.0 Z' transform='scale(.86)'/><path d='M0 0 L-0.0 48.0 A48 48 0 0 1 -33.9 33.9 Z' transform='scale(.86)'/><path d='M0 0 L-33.9 33.9 A48 48 0 0 1 -48.0 -0.0 Z' transform='scale(.86)'/><path d='M0 0 L-48.0 -0.0 A48 48 0 0 1 -33.9 -33.9 Z' transform='scale(.86)'/><path d='M0 0 L-33.9 -33.9 A48 48 0 0 1 0.0 -48.0 Z' transform='scale(.86)'/><path d='M0 0 L0.0 -48.0 A48 48 0 0 1 33.9 -33.9 Z' transform='scale(.86)'/><path d='M0 0 L33.9 -33.9 A48 48 0 0 1 48.0 0.0 Z' transform='scale(.86)'/></g>
+<g stroke='#0b0f1c' stroke-width='4'><line x1='0' y1='0' x2='46.0' y2='0.0'/><line x1='0' y1='0' x2='32.5' y2='32.5'/><line x1='0' y1='0' x2='-0.0' y2='46.0'/><line x1='0' y1='0' x2='-32.5' y2='32.5'/><line x1='0' y1='0' x2='-46.0' y2='-0.0'/><line x1='0' y1='0' x2='-32.5' y2='-32.5'/><line x1='0' y1='0' x2='0.0' y2='-46.0'/><line x1='0' y1='0' x2='32.5' y2='-32.5'/></g>
+<circle r='7' fill='#0b0f1c'/><path d='M58 -78 C68 -64 74 -56 74 -48 A16 16 0 0 1 42 -48 C42 -56 48 -64 58 -78 Z' fill='url(#gr3)'/></g>
+<text x='196' y='96' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='900' font-size='50' fill='#eef0f6'>JUICE</text>
+<text x='198' y='132' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='700' font-size='17' fill='#d4af37' letter-spacing='5'>BAR · BY DNB</text>
+<text x='198' y='162' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-size='13' fill='#9aa3b8'>Pressé minute · smoothies · mocktails</text></svg></div><div class="lg"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 200'><defs><linearGradient id='gr4' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3b4a'/><stop offset='1' stop-color='#d01c2b'/></linearGradient>
+<linearGradient id='go4' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d26a'/><stop offset='1' stop-color='#d4af37'/></linearGradient></defs>
+<rect width='560' height='200' rx='32' fill='#0b0f1c'/>
+<g transform='translate(30,40)'>
+<path d='M10 70 L120 70 L148 48 L60 48 L44 30 L22 30 L30 48 L10 48 Z' fill='url(#gr4)'/>
+<path d='M62 48 L78 34 L112 34 L120 48 Z' fill='#eef0f6' opacity='.9'/>
+<path d='M0 88 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0' fill='none' stroke='url(#go4)' stroke-width='5' stroke-linecap='round'/>
+<path d='M14 104 q14 -10 28 0 t28 0 t28 0 t28 0' fill='none' stroke='#d4af37' stroke-width='3' stroke-linecap='round' opacity='.6'/>
+<path d='M150 40 h28 M156 52 h22 M150 64 h18' stroke='#d4af37' stroke-width='4' stroke-linecap='round'/></g>
+<text x='222' y='98' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='900' font-size='36' fill='#eef0f6'>SEA RUNNER</text>
+<text x='224' y='130' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-weight='700' font-size='14' fill='#d4af37' letter-spacing='3'>BY DNB · YACHT DELIVERY</text>
+<text x='224' y='160' font-family='Segoe UI,DejaVu Sans,Arial,sans-serif' font-size='13' fill='#9aa3b8'>Miami · Barcelona</text></svg></div><div class="lg"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><defs><linearGradient id='gr5' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3b4a'/><stop offset='1' stop-color='#d01c2b'/></linearGradient>
+<linearGradient id='go5' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d26a'/><stop offset='1' stop-color='#d4af37'/></linearGradient></defs>
+<rect width='240' height='240' rx='54' fill='url(#gr5)'/>
+<rect x='10' y='10' width='220' height='220' rx='46' fill='none' stroke='url(#go5)' stroke-width='3' opacity='.8'/>
+<path d='M120 44 C152 44 176 68 176 100 C176 142 120 196 120 196 C120 196 64 142 64 100 C64 68 88 44 120 44 Z' fill='#eef0f6'/>
+<circle cx='120' cy='100' r='30' fill='#0b0f1c'/>
+<path d='M98 104 q5.5 -6 11 0 t11 0 t11 0 t11 0' fill='none' stroke='#d4af37' stroke-width='4' stroke-linecap='round'/>
+<path d='M108 90 h24' stroke='#ff3b4a' stroke-width='5' stroke-linecap='round'/></svg></div></div>
+
+<div style="margin-top:22px"><div class="grid g4">
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 11h18M5 11a7 7 0 0 1 14 0M4 15h16l-1 4H5z"/></svg></div><h3>DNB Food</h3><p>Bowkit Burger, kapsalon, kebab charbon, frites belges. Food truck, dark kitchen, puis restaurants.</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l2 3h14l2-3M5 17V9h14v8M9 9V5h6v4"/></svg></div><h3>DNB Nautisme</h3><p>Restaurant flottant stationnaire, cuisine moléculaire, lounge sans alcool, puis excursions.</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.5-.8z"/></svg></div><h3>DNB Experiences</h3><p>Privatisations, brunchs, couchers de soleil, entreprises et mariages avec l'agence événementielle.</p><span class="pill">Synergie</span></div>
+<div class="card"><div class="ico or"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>DNB International</h3><p>Paris, Estepona, Faro, Gibraltar, Tanger, Casablanca, Sidi Rahal. Licences et franchises.</p></div>
+</div></div></div></section>
+<section id="outils"><div class="wrap"><span class="pill r">Outils nassdb75</span><h2>Toute la machine digitale, intégrée</h2>
+<p class="sub">Les mêmes outils sont proposés aux commerces, restaurants et marinas qui veulent se moderniser. Devis gratuit.</p><div class="grid g3">
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div><h3>Web & commande en ligne</h3><ul><li>Site vitrine multilingue (fr, nl, es, en, ar)</li><li>Click & collect et précommande ciné</li><li>QR code sur le camion vers la carte</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div><h3>Menu numérique, borne & écrans</h3><ul><li>Menu graphique animé sur écran</li><li>Borne de commande</li><li>Écran de diffusion des promos, comme à l'hôtel</li></ul></div>
+<div class="card"><div class="ico or"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><h3>Carteo · fidélité</h3><ul><li>Carte de points dès la 1re commande</li><li>Offres midi, étudiants, entreprises</li><li>Relance automatique des clients absents</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h6"/></svg></div><h3>Facturia · factures</h3><ul><li>Factures entreprises et événements</li><li>7 langues pour l'international</li><li>Export comptable</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4"/><rect x="4" y="15" width="16" height="6" rx="2"/></svg></div><h3>ERP stock & hygiène</h3><ul><li>DLC, FIFO, chaîne du froid suivie</li><li>Fiches techniques et coût matière</li><li>Commandes fournisseurs automatiques</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></div><h3>QR codes procédures</h3><ul><li>Ouverture et fermeture du camion</li><li>Nettoyage, HACCP, maintenance</li><li>Formation rapide des équipiers</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div><h3>Automatisation</h3><ul><li>Bot Telegram ou WhatsApp de commande</li><li>Alertes stock bas et température</li><li>Rapport des ventes chaque soir</li></ul></div>
+<div class="card"><div class="ico or"><svg viewBox="0 0 24 24"><path d="M3 11l18-7-7 18-2-8z"/></svg></div><h3>Marketing</h3><ul><li>Vidéos TikTok et Reels en série (fabrique vidéo)</li><li>Fiche Google, avis, Google Ads local</li><li>Partenariats ciné, BUL, entreprises</li></ul></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Pilotage & sécurité</h3><ul><li>Tableau de bord ventes, marge, panier</li><li>Caméras, réseau et pare-feu</li><li>GMAO du camion et du matériel</li></ul></div>
+</div></div></section>
+<section id="app"><div class="wrap"><span class="pill">DNB Order</span><h2>Commander en trois gestes</h2>
+<div class="grid g3"><div class="card"><h3>Click &amp; Collect</h3><p>Commande et paiement en ligne, retrait à l'heure choisie.</p></div>
+<div class="card"><h3>Livraison à terre</h3><p>Livraison autour du point de vente.</p></div>
+<div class="card"><h3>Livraison en mer</h3><p>Pour les bateaux au mouillage, avec suivi en direct. Bientôt, dans les zones autorisées.</p></div></div></div></section>
+<section id="contact"><div class="wrap"><span class="pill r">Partenaires</span><h2>Marinas, propriétaires de lieux, investisseurs, franchisés</h2>
+<p class="sub">Vous avez un emplacement, un ponton, un bateau ou un projet ? Parlons-en. Présentation détaillée sur rendez-vous.</p>
+<a class="btn p" href="index.html#contact">Contacter nassdb75</a></div></section>
+<footer><div class="wrap">© nassdb75 · Nassim D. · Die Niet Beweegt, Bowkit Burger, Juice Bar by DNB, Sea Runner, DNB Order : concepts et marques, droits réservés. Services en cours de lancement, sous réserve des autorisations locales.</div></footer>
+</body></html>
