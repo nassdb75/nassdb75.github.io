@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Faune GO</title>
+<meta name="claude:search" content="Jeu d'exploration pour enfants et familles : on se promène dans un parc avec un étang, des roseaux, un bois et une prairie, on approche les animaux sans les effrayer et on les photographie pour remplir son carnet. Chaque animal a sa fiche, son statut de protection et une question quiz, avec un arbre des espèces. Inspiré du parc d'Isle de Saint-Quentin, façon chasse aux photos d'animaux.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nuit:#0b0d1a;--pan:rgba(11,13,26,.9);--pan2:#20264a;--ink:#eef1ff;--mut:#a9b0d6;--rouge:#e0192f;--or:#ffc93c;--eau:#3fb6a8;--ok:#5fe08a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nuit);color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:relative;max-width:560px;height:100%;margin:0 auto;overflow:hidden}
+@media(min-width:900px) and (orientation:landscape){#app{max-width:none}}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min-height:48px;padding:8px 14px;background:var(--pan2)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;display:none;padding:calc(env(safe-area-inset-top) + 8px) 10px 0}
+#top{display:flex;gap:6px;align-items:center}
+.chip{background:var(--pan);border-radius:12px;padding:6px 12px}
+#top .grow{flex:1}
+#topB{display:flex;gap:6px;pointer-events:auto}
+#topB button{min-height:42px;background:var(--pan)}
+#tip{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);background:var(--pan);border-left:4px solid var(--or);border-radius:10px;padding:8px 12px;font-size:14px;opacity:0;transition:opacity .4s}
+#tip.on{opacity:1}
+#shot{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:96px;height:96px;border-radius:50%;pointer-events:auto;background:var(--or);color:#1b1208;font-size:18px;box-shadow:0 5px 0 #8a6800}
+#shot:disabled{opacity:.35}
+#focus{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 126px);width:96px;text-align:center;font-size:12px;background:var(--pan);border-radius:10px;padding:4px}
+#focus div{height:6px;background:#000;border-radius:4px;margin-top:3px;overflow:hidden}
+#focus i{display:block;height:100%;background:var(--ok)}
+</style>
+<div id="hud">
+  <div id="top"><span class="chip t" id="count">0 / 17</span><span class="chip grow" id="clock">Matin</span><div id="topB"><button id="bookB">Carnet</button><button id="pauseB" aria-label="Pause">II</button></div></div>
+  <div id="tip"></div>
+  <div id="focus">Approche calme<div><i id="fBar"></i></div></div>
+  <button id="shot" class="t" disabled>Photo</button>
+</div>
+
+<style>
+.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto;touch-action:pan-y;background:linear-gradient(rgba(11,13,26,.6),rgba(11,13,26,.97))}
+.scr h1{margin:0;font-size:52px;line-height:1;color:#fff;text-shadow:0 4px 0 var(--eau)}
+.scr p{margin:0;color:var(--mut)}
+.go{background:var(--or);color:#1b1208;font-size:24px;min-height:58px;box-shadow:0 5px 0 #8a6800}
+.card{background:#151a30;border-radius:16px;padding:12px}
+.card h3{margin:0 0 4px;font-size:20px}
+.tag{display:inline-block;font-size:12px;background:#000;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;color:var(--mut)}
+.note{font-size:12px;color:var(--mut)}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.sel{background:var(--or);color:#1b1208}
+#bookL{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{background:#151a30;border-radius:14px;padding:6px;text-align:center;font-size:12px;min-height:110px}
+.slot canvas{position:static;width:100%;height:64px}
+.slot.lock{opacity:.55}
+.stars{color:var(--or);letter-spacing:2px}
+.q button{display:block;width:100%;text-align:left;margin-top:6px}
+.q button.ok{background:#1f6b3a}.q button.ko{background:#7d0a1c}
+.tree details{margin:4px 0 4px 12px}.tree summary{cursor:pointer;padding:6px 0;font-weight:800}.tree ul{margin:4px 0;padding-left:20px}
+</style>
+<div class="scr" id="menu">
+  <h1 class="t">Faune GO</h1>
+  <p>Promène-toi dans le parc, approche les animaux sans les effrayer et photographie-les pour remplir ton carnet.</p>
+  <div class="card"><b>Comment jouer</b><p style="margin-top:4px">Glisse le doigt pour marcher. Près d'un animal, reste calme : la barre verte se remplit, puis appuie sur Photo. Si tu cours, les animaux s'enfuient. Certains ne sortent que la nuit.</p></div>
+  <button class="go t" id="play">Explorer le parc</button>
+  <button id="bookM">Mon carnet</button>
+  <p class="note">Jeu original nassdb75, gratuit et libre pour les enfants. Inspiré du parc d'Isle de Saint-Quentin, sans le reproduire. Fiches rédigées à partir de connaissances naturalistes publiques.</p>
+</div>
+<div class="scr" id="book">
+  <h1 class="t" style="font-size:36px">Mon carnet</h1>
+  <div class="seg" id="bookT"><button data-t="cartes" class="sel">Cartes</button><button data-t="arbre">Arbre</button></div>
+  <div id="bookL"></div><div id="bookX"></div>
+  <button id="bookBack">Retour</button>
+</div>
+<div class="scr" id="fiche"><div id="ficheC"></div><button class="go t" id="ficheOk">Continuer</button></div>
+<div class="scr" id="pause"><h1 class="t">Pause</h1><button class="go t" id="resume">Reprendre</button><button id="quit">Menu</button><p class="note">Manette : stick gauche pour marcher, A pour photographier, Start pour la pause.</p></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const U={LC:'Préoccupation mineure',NT:'Quasi menacé',VU:'Vulnérable'};
+// habitat : eau, roseau, bois, prairie ; n = nocturne
+const A={
+ colvert:{n:'Canard colvert',sci:'Anas platyrhynchos',cl:'Oiseaux',or:'Ansériformes',hab:'eau',c:'#6a5a3a',c2:'#1f6b3a',sz:9,shy:70,u:'LC',pr:'Chassable',f:'Seul le mâle a la tête vert brillant ; la femelle, brune et tachetée, se cache mieux pour couver.',q:['Lequel a la tête verte ?',['Le mâle','La femelle','Les deux'],0]},
+ cygne:{n:'Cygne tuberculé',sci:'Cygnus olor',cl:'Oiseaux',or:'Ansériformes',hab:'eau',c:'#f4f2ec',c2:'#e07a2a',sz:14,shy:60,u:'LC',pr:'Protégé en France',f:'Il peut peser plus de 10 kg. Le couple reste souvent uni plusieurs années et défend son nid.',q:['Que fait le cygne près de son nid ?',['Il le défend','Il le quitte','Il le cache sous l\'eau'],0]},
+ foulque:{n:'Foulque macroule',sci:'Fulica atra',cl:'Oiseaux',or:'Gruiformes',hab:'eau',c:'#1a1a1e',c2:'#f4f2ec',sz:8,shy:60,u:'LC',pr:'Chassable',f:'Noire avec une plaque blanche sur le front. Ses pattes ont des lobes qui l\'aident à nager.',q:['Quelle couleur a sa plaque frontale ?',['Blanche','Rouge','Jaune'],0]},
+ grebe:{n:'Grèbe huppé',sci:'Podiceps cristatus',cl:'Oiseaux',or:'Podicipédiformes',hab:'eau',c:'#9a7a5a',c2:'#3a2a1a',sz:9,shy:90,u:'LC',pr:'Protégé en France',f:'Au printemps, le couple fait une danse en miroir sur l\'eau. Les petits voyagent sur le dos des parents.',q:['Où voyagent les petits grèbes ?',['Sur le dos des parents','Dans un terrier','Accrochés aux roseaux'],0]},
+ heron:{n:'Héron cendré',sci:'Ardea cinerea',cl:'Oiseaux',or:'Pélécaniformes',hab:'roseau',c:'#9aa0a8',c2:'#2a2a30',sz:12,shy:120,u:'LC',pr:'Protégé en France',f:'Il reste immobile de longues minutes au bord de l\'eau, puis harponne un poisson d\'un coup de bec.',q:['Comment le héron pêche-t-il ?',['Il attend immobile puis frappe','Il plonge depuis le ciel','Il filtre la vase'],0]},
+ martin:{n:'Martin-pêcheur',sci:'Alcedo atthis',cl:'Oiseaux',or:'Coraciiformes',hab:'roseau',c:'#1a8ad0',c2:'#e07a2a',sz:6,shy:130,u:'LC',pr:'Protégé en France',rare:1,f:'Petit éclair bleu au ras de l\'eau. Il plonge tête la première depuis une branche pour attraper un poisson.',q:['D\'où plonge le martin-pêcheur ?',['D\'une branche','Du fond de l\'eau','D\'un arbre très haut en vol'],0]},
+ pic:{n:'Pic vert',sci:'Picus viridis',cl:'Oiseaux',or:'Piciformes',hab:'bois',c:'#5a9a3a',c2:'#d01a1a',sz:8,shy:100,u:'LC',pr:'Protégé en France',f:'Il mange surtout des fourmis, qu\'il attrape au sol avec une langue très longue et collante.',q:['Quel est son repas préféré ?',['Les fourmis','Les noisettes','Les poissons'],0]},
+ hulotte:{n:'Chouette hulotte',sci:'Strix aluco',cl:'Oiseaux',or:'Strigiformes',hab:'bois',night:1,c:'#7a5a3a',c2:'#3a2a1a',sz:10,shy:90,u:'LC',pr:'Protégée en France',f:'C\'est son chant « hou-hou » qu\'on entend la nuit dans les bois. Elle voit et entend très bien dans le noir.',q:['Quand la chouette hulotte chasse-t-elle ?',['La nuit','À midi','Seulement l\'hiver'],0]},
+ ecureuil:{n:'Écureuil roux',sci:'Sciurus vulgaris',cl:'Mammifères',or:'Rongeurs',hab:'bois',c:'#c0581a',c2:'#f0e0c8',sz:7,shy:90,u:'LC',pr:'Protégé en France',f:'Il cache des noisettes pour l\'hiver et en oublie une partie : il plante ainsi des arbres sans le vouloir.',q:['Que deviennent les noisettes oubliées ?',['Elles peuvent devenir des arbres','Elles fondent','Elles nourrissent les poissons'],0]},
+ herisson:{n:'Hérisson d\'Europe',sci:'Erinaceus europaeus',cl:'Mammifères',or:'Eulipotyphles',hab:'prairie',night:1,c:'#7a6a52',c2:'#3a3226',sz:7,shy:50,u:'NT',pr:'Protégé en France',f:'Il sort la nuit pour manger des insectes, des limaces et des vers. Il hiberne l\'hiver. Ne lui donne jamais de lait.',q:['Que ne faut-il jamais donner à un hérisson ?',['Du lait','De l\'eau','Rien du tout'],0]},
+ renard:{n:'Renard roux',sci:'Vulpes vulpes',cl:'Mammifères',or:'Carnivores',hab:'prairie',night:1,c:'#d9692a',c2:'#f4efe6',sz:10,shy:150,u:'LC',pr:'Chassable',f:'Il entend un mulot sous l\'herbe et lui saute dessus en bondissant très haut.',q:['Comment le renard attrape-t-il un mulot ?',['Il bondit dessus','Il creuse un piège','Il l\'attend dans l\'eau'],0]},
+ chevreuil:{n:'Chevreuil',sci:'Capreolus capreolus',cl:'Mammifères',or:'Artiodactyles',hab:'bois',c:'#a0703a',c2:'#f4efe6',sz:12,shy:160,u:'LC',pr:'Gibier',rare:1,f:'Seul le mâle porte des bois, qu\'il perd et refait chaque année. Il aboie quand il est inquiet.',q:['Qui porte des bois chez le chevreuil ?',['Le mâle','La femelle','Les deux'],0]},
+ ragondin:{n:'Ragondin',sci:'Myocastor coypus',cl:'Mammifères',or:'Rongeurs',hab:'eau',c:'#5a4632',c2:'#e07a2a',sz:10,shy:70,u:'LC',pr:'Espèce envahissante en France',f:'Venu d\'Amérique du Sud, il abîme les berges en creusant. Ses grandes dents sont orange.',q:['D\'où vient le ragondin ?',['D\'Amérique du Sud','D\'Australie','Du pôle Nord'],0]},
+ grenouille:{n:'Grenouille verte',sci:'Pelophylax kl. esculentus',cl:'Amphibiens',or:'Anoures',hab:'roseau',c:'#5aa03a',c2:'#2a5a1a',sz:6,shy:60,u:'LC',pr:'Protection partielle en France',f:'Les mâles chantent en gonflant deux sacs vocaux sur les côtés de la tête.',q:['Avec quoi le mâle chante-t-il ?',['Des sacs vocaux','Ses pattes','Ses yeux'],0]},
+ libellule:{n:'Anax empereur',sci:'Anax imperator',cl:'Insectes',or:'Odonates',hab:'roseau',c:'#2a8ad0',c2:'#5ad05a',sz:6,shy:40,u:'LC',pr:'Non protégée',fly:1,f:'Une des plus grandes libellules d\'Europe. Sa larve vit dans l\'eau pendant un an ou plus.',q:['Où vit la larve de libellule ?',['Dans l\'eau','Dans un arbre','Sous la terre'],0]},
+ carpe:{n:'Carpe commune',sci:'Cyprinus carpio',cl:'Poissons',or:'Cypriniformes',hab:'eau',fish:1,c:'#b08a3a',c2:'#6a4a1a',sz:9,shy:50,u:'VU',pr:'Pêche réglementée',f:'Elle fouille la vase avec ses barbillons. Les populations sauvages d\'origine sont menacées, mais elle a été introduite partout.',q:['Avec quoi la carpe fouille-t-elle la vase ?',['Ses barbillons','Ses nageoires','Sa queue'],0]},
+ brochet:{n:'Brochet',sci:'Esox lucius',cl:'Poissons',or:'Ésociformes',hab:'eau',fish:1,c:'#5a7a3a',c2:'#d0c050',sz:10,shy:70,u:'LC',pr:'Pêche réglementée',rare:1,f:'Grand chasseur des étangs, il attend caché dans les herbes puis fonce sur sa proie.',q:['Comment chasse le brochet ?',['À l\'affût, caché','En banc','En filtrant l\'eau'],0]}};
+const IDS=Object.keys(A);
+for(const k of IDS){const q=A[k].q;const o=q[1].map((t,i)=>({t,ok:i===q[2]})).sort(()=>Math.random()-.5);A[k].opts=o}
+let S={found:{},stars:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem('fauneGO_v1'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('fauneGO_v1',JSON.stringify(S))}catch(e){}};
+
+// ---------- carte du parc
+const WW=1500,WH=2100;
+const POND={x:760,y:900,rx:420,ry:300},ISLE={x:820,y:880,rx:90,ry:60};
+const inPond=(x,y,m=0)=>((x-POND.x)/(POND.rx+m))**2+((y-POND.y)/(POND.ry+m))**2<1;
+const inIsle=(x,y)=>((x-ISLE.x)/ISLE.rx)**2+((y-ISLE.y)/ISLE.ry)**2<1;
+const zone=(x,y)=>inPond(x,y)&&!inIsle(x,y)?'eau':inPond(x,y,70)?'roseau':(y<520||x>1180&&y<1400)?'bois':'prairie';
+const TREES=[],REEDS=[],FLOW=[];
+for(let i=0;i<220;i++){const x=R(0,WW),y=R(0,WH);if(zone(x,y)==='bois'&&!inPond(x,y,90))TREES.push({x,y,r:R(18,34)})}
+for(let i=0;i<260;i++){const a=R(0,6.28),k=R(1.02,1.2);REEDS.push({x:POND.x+Math.cos(a)*POND.rx*k,y:POND.y+Math.sin(a)*POND.ry*k})}
+for(let i=0;i<160;i++){const x=R(0,WW),y=R(560,WH);if(zone(x,y)==='prairie')FLOW.push({x,y,c:pick(['#ffd34a','#ff7ab0','#ffffff','#b48aff'])})}
+const PATH=[];for(let i=0;i<=80;i++){const a=i/80*6.283;PATH.push([POND.x+Math.cos(a)*(POND.rx+120),POND.y+Math.sin(a)*(POND.ry+120)])}
+function spot(hab){for(let i=0;i<300;i++){const x=R(40,WW-40),y=R(40,WH-40);if(zone(x,y)===hab)return[x,y]}return[WW/2,WH/2]}
+
+// ---------- état de jeu
+let state='menu',P={x:POND.x,y:POND.y+POND.ry+180,vx:0,vy:0,a:-1.57},AN=[],T=0,focusV=0,target=null;
+const DAY=180;const night=()=>{const p=(T%DAY)/DAY;return p>.68};
+function spawn(){AN=AN.filter(a=>!a.gone);const want=22;let tries=0;
+ while(AN.length<want&&tries++<60){const id=pick(IDS),s=A[id];if(s.rare&&Math.random()<.6)continue;if(s.night&&!night()&&Math.random()<.8)continue;
+  const [x,y]=spot(s.hab);if(Math.hypot(x-P.x,y-P.y)<300)continue;AN.push({id,s,x,y,vx:0,vy:0,a:R(0,6.28),w:R(0,6.28),flee:0})}}
+let tipT=0;function tip(t){$('tip').textContent=t;$('tip').classList.add('on');tipT=5}
+
+// ---------- contrôles
+const cv=$('cv'),cx=cv.getContext('2d');let VW=400,VH=700,sc=1,dpr=1;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);const w=$('app').clientWidth,h=$('app').clientHeight;sc=w/400;VH=h/sc;cv.width=w*dpr;cv.height=h*dpr}
+addEventListener('resize',rs);rs();
+let joy=null,keys={};
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();joy={id:e.pointerId,ox:(e.clientX-r.left)/sc,oy:(e.clientY-r.top)/sc,dx:0,dy:0}});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;const r=cv.getBoundingClientRect();let dx=(e.clientX-r.left)/sc-joy.ox,dy=(e.clientY-r.top)/sc-joy.oy,d=Math.hypot(dx,dy);if(d>55){dx*=55/d;dy*=55/d}joy.dx=dx/55;joy.dy=dy/55});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id)joy=null});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if((e.key===' '||e.key.toLowerCase()==='e')&&state==='play')shoot();if(e.key==='Escape'&&state==='play')pauseG()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let padPrev={};
+function pollPad(){const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(Boolean);if(!gp)return;const B=i=>gp.buttons[i]&&gp.buttons[i].pressed,once=i=>B(i)&&!padPrev[i],ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+ if(state==='play'){if(Math.hypot(ax,ay)>.18)joy={id:'pad',ox:200,oy:VH-140,dx:ax,dy:ay};else if(joy&&joy.id==='pad')joy=null;if(once(0))shoot();if(once(9))pauseG()}
+ else{const scr=['menu','book','fiche','pause'].map($).find(e=>e.style.display==='flex');if(scr){const f=[...scr.querySelectorAll('button')];let i=f.indexOf(document.activeElement);
+  if(once(13)||once(15))f[(i+1)%f.length].focus();if(once(12)||once(14))f[(i-1+f.length)%f.length].focus();if(once(0)&&scr.contains(document.activeElement))document.activeElement.click()}}
+ padPrev={};gp.buttons.forEach((b,i)=>padPrev[i]=b.pressed)}
+
+// ---------- simulation
+function update(dt){T+=dt;
+ let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.q||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.z||keys.arrowup?1:0);if(joy){ix=joy.dx;iy=joy.dy}
+ const m=Math.min(1,Math.hypot(ix,iy));let sp=m*150;let nx=P.x+(m?ix/Math.hypot(ix,iy):0)*sp*dt,ny=P.y+(m?iy/Math.hypot(ix,iy):0)*sp*dt;
+ if(inPond(nx,ny)&&!inIsle(nx,ny)){nx=P.x;ny=P.y}P.x=Math.max(20,Math.min(WW-20,nx));P.y=Math.max(20,Math.min(WH-20,ny));if(m>.1)P.a=Math.atan2(iy,ix);
+ const run=m>.75;
+ target=null;let bd=1e9;
+ for(const a of AN){const s=a.s,d=Math.hypot(a.x-P.x,a.y-P.y);
+  if(s.night&&!night()&&d>500){a.gone=1;continue}
+  if(d<s.shy*(run?1.8:1)&&(run||Math.random()<dt*.05)&&!a.flee){a.flee=2.5;if(d<220&&run)tip(s.n+' s\'est enfui : avance doucement.')}
+  if(a.flee>0){a.flee-=dt;const k=1/(d||1);a.vx=(a.x-P.x)*k*(s.fly?160:120);a.vy=(a.y-P.y)*k*(s.fly?160:120);if(a.flee<=0&&d<s.shy)a.gone=1}
+  else{a.w+=R(-1.5,1.5)*dt;a.vx=Math.cos(a.w)*(s.fly?40:14);a.vy=Math.sin(a.w)*(s.fly?40:14)}
+  const ox=a.x+a.vx*dt,oy=a.y+a.vy*dt;if(zone(ox,oy)===s.hab||s.fly&&inPond(ox,oy,90)){a.x=ox;a.y=oy}else a.w+=Math.PI;
+  if(Math.hypot(a.vx,a.vy)>4)a.a=Math.atan2(a.vy,a.vx);
+  if(!a.flee&&d<130&&d<bd){bd=d;target=a}}
+ if(target&&m<.35)focusV=Math.min(1,focusV+dt*.9);else focusV=Math.max(0,focusV-dt*1.5);
+ $('fBar').style.width=focusV*100+'%';$('shot').disabled=!(target&&focusV>=1);
+ if(Math.random()<dt*.6)spawn();
+ tipT-=dt;if(tipT<=0)$('tip').classList.remove('on');
+}
+function shoot(){if(!(target&&focusV>=1))return;const a=target,id=a.id,isNew=!S.found[id];S.found[id]=(S.found[id]||0)+1;a.gone=1;focusV=0;save();hudTxt();
+ if(isNew)openFiche(id,true);else tip('Encore une belle photo de '+a.s.n+' ! ('+S.found[id]+' photos)')}
+function hudTxt(){$('count').textContent=Object.keys(S.found).length+' / '+IDS.length;const p=(T%DAY)/DAY;$('clock').textContent=p<.3?'Matin':p<.55?'Après-midi':p<.68?'Soir':'Nuit : les animaux nocturnes sortent'}
+
+// ---------- dessin
+function circ(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
+function drawA(c,x,y,s,a,t,k=1){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);const r=s.sz;
+ if(s.fish){c.globalAlpha=.75;c.fillStyle=s.c;c.beginPath();c.ellipse(0,0,r*1.4,r*.55,0,0,7);c.fill();c.beginPath();c.moveTo(-r*1.3,0);c.lineTo(-r*2,-r*.6);c.lineTo(-r*2,r*.6);c.fill();c.globalAlpha=1;c.restore();return}
+ if(s.fly){c.fillStyle='rgba(200,230,255,.6)';const f=Math.sin(t*40)*r*.3;c.beginPath();c.ellipse(0,-r*.7,r*.4,r*1.1+f,0,0,7);c.ellipse(0,r*.7,r*.4,r*1.1+f,0,0,7);c.fill();c.fillStyle=s.c;c.fillRect(-r*1.4,-r*.15,r*2.4,r*.3);circ(c,r*1.1,0,r*.3,s.c2);c.restore();return}
+ c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(2,3,r*1.2,r*.8,0,0,7);c.fill();
+ c.fillStyle=s.c;c.beginPath();c.ellipse(0,0,r*1.1,r*.72,0,0,7);c.fill();
+ if(s.cl==='Oiseaux'){c.fillStyle=s.c2;c.beginPath();c.ellipse(-r*.2,0,r*.7,r*.45,0,0,7);c.globalAlpha=.4;c.fill();c.globalAlpha=1;circ(c,r*1.05,0,r*.45,s===A.colvert?'#1f6b3a':s.c);c.fillStyle=s===A.cygne?'#e07a2a':'#e0b030';c.beginPath();c.moveTo(r*1.4,-r*.12);c.lineTo(r*1.9,0);c.lineTo(r*1.4,r*.12);c.fill();if(s===A.foulque)circ(c,r*1.3,0,r*.14,'#fff')}
+ else if(s===A.herisson){c.fillStyle=s.c2;for(let i=0;i<14;i++){const aa=i/14*6.28;c.fillRect(Math.cos(aa)*r*.9-1,Math.sin(aa)*r*.6-1,3,3)}circ(c,r*1.05,0,r*.3,'#c8b090')}
+ else if(s===A.grenouille){circ(c,r*.9,-r*.35,r*.22,'#d0e070');circ(c,r*.9,r*.35,r*.22,'#d0e070')}
+ else{circ(c,r*1.1,0,r*.42,s.c);if(s===A.ecureuil||s===A.renard){c.fillStyle=s.c;c.beginPath();c.ellipse(-r*1.3,0,r*.7,r*.35,0,0,7);c.fill();if(s===A.renard)circ(c,-r*1.9,0,r*.22,'#f4efe6')}if(s===A.chevreuil){circ(c,-r*1,0,r*.3,'#f4efe6')}}
+ circ(c,r*1.25,-r*.15,r*.08,'#111');c.restore()}
+function draw(){const c=cx;c.setTransform(dpr*sc,0,0,dpr*sc,0,0);
+ const camx=Math.max(0,Math.min(WW-VW,P.x-VW/2)),camy=Math.max(0,Math.min(WH-VH,P.y-VH/2)),t=T,vis=(x,y,m=40)=>x>camx-m&&x<camx+VW+m&&y>camy-m&&y<camy+VH+m;
+ c.fillStyle='#7fb85a';c.fillRect(0,0,VW,VH);c.save();c.translate(-camx,-camy);
+ c.fillStyle='#4f8a3e';c.fillRect(0,0,WW,520);c.fillRect(1180,0,WW-1180,1400);
+ c.strokeStyle='#d9c79a';c.lineWidth=26;c.lineCap='round';c.beginPath();PATH.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.beginPath();c.moveTo(POND.x,POND.y+POND.ry+120);c.lineTo(POND.x,WH);c.moveTo(POND.x+POND.rx+120,POND.y);c.lineTo(WW,POND.y-200);c.stroke();
+ c.fillStyle='#6aa04a';c.beginPath();c.ellipse(POND.x,POND.y,POND.rx+70,POND.ry+70,0,0,7);c.fill();
+ c.fillStyle='#2e8aa0';c.beginPath();c.ellipse(POND.x,POND.y,POND.rx,POND.ry,0,0,7);c.fill();
+ c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.ellipse(POND.x-80+i*40,POND.y-60+i*30+Math.sin(t+i)*4,40,6,0,0,3.14);c.stroke()}
+ c.fillStyle='#5a9a3e';c.beginPath();c.ellipse(ISLE.x,ISLE.y,ISLE.rx,ISLE.ry,0,0,7);c.fill();circ(c,ISLE.x,ISLE.y,26,'#2f6a2e');
+ for(const f of FLOW)if(vis(f.x,f.y))circ(c,f.x,f.y,2.5,f.c);
+ c.strokeStyle='#4a7a2a';c.lineWidth=2;for(const r of REEDS)if(vis(r.x,r.y)){const sw=Math.sin(t*2+r.x)*3;c.beginPath();c.moveTo(r.x,r.y);c.lineTo(r.x+sw,r.y-16);c.stroke();circ(c,r.x+sw,r.y-17,2.2,'#7a5a2a')}
+ for(const a of AN)if(vis(a.x,a.y))drawA(c,a.x,a.y,a.s,a.a,t+a.x,1);
+ if(target&&!target.gone){c.strokeStyle='#ffc93c';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.arc(target.x,target.y,target.s.sz*2+6,0,7);c.stroke();c.setLineDash([])}
+ c.save();c.translate(P.x,P.y);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(2,4,12,8,0,0,7);c.fill();circ(c,0,0,11,'#e0192f');circ(c,0,0,6.5,'#f1c9a0');c.fillStyle='#0b0d1a';c.beginPath();c.arc(0,0,7,P.a+2.2,P.a+4.1);c.fill();c.fillStyle='#ffc93c';c.fillRect(Math.cos(P.a)*9-3,Math.sin(P.a)*9-3,6,6);c.restore();
+ for(const tr of TREES)if(vis(tr.x,tr.y,60)){circ(c,tr.x+6,tr.y+7,tr.r,'rgba(0,0,0,.22)');circ(c,tr.x,tr.y,tr.r,'#2f6a2e');circ(c,tr.x-tr.r*.3,tr.y-tr.r*.3,tr.r*.55,'#3f7e38')}
+ c.restore();
+ const p=(T%DAY)/DAY;if(p>.6){const k=Math.min(.6,(p-.6)*4),sx=P.x-camx,sy=P.y-camy,g=c.createRadialGradient(sx,sy,50,sx,sy,260);g.addColorStop(0,`rgba(10,14,40,${k*.25})`);g.addColorStop(1,`rgba(10,14,40,${k})`);c.fillStyle=g;c.fillRect(0,0,VW,VH)}
+ if(joy){c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.beginPath();c.arc(joy.ox,joy.oy,55,0,7);c.stroke();circ(c,joy.ox+joy.dx*55,joy.oy+joy.dy*55,20,'rgba(255,255,255,.5)')}}
+
+// ---------- carnet, fiches, arbre
+function mini(cvs,id,lock){const c=cvs.getContext('2d');cvs.width=120;cvs.height=64;c.clearRect(0,0,120,64);const s=A[id];
+ if(lock){c.globalAlpha=1;c.filter='brightness(0)';}drawA(c,60,34,s,-0.1,0,1.9);c.filter='none'}
+let bookTab='cartes';
+function renderBook(){
+ if(bookTab==='cartes'){$('bookX').innerHTML='';$('bookL').style.display='grid';
+  $('bookL').innerHTML=IDS.map(id=>{const f=S.found[id],s=A[id];return `<button class="slot ${f?'':'lock'}" data-id="${id}"><canvas></canvas><div>${f?s.n:'???'}</div><div class="stars">${f?'★'.repeat(S.stars[id]?2:1)+'☆'.repeat(S.stars[id]?0:1):''}</div></button>`}).join('');
+  [...$('bookL').children].forEach(b=>mini(b.querySelector('canvas'),b.dataset.id,!S.found[b.dataset.id]))}
+ else{$('bookL').style.display='none';const Tr={};for(const id of IDS){const s=A[id];((Tr[s.cl]=Tr[s.cl]||{})[s.or]=Tr[s.cl][s.or]||[]).push(id)}
+  $('bookX').innerHTML='<div class="card tree"><b>Animaux du parc</b>'+Object.entries(Tr).map(([cl,O])=>`<details open><summary>${cl}</summary>`+Object.entries(O).map(([o,L])=>`<details><summary>${o}</summary><ul>${L.map(id=>`<li>${S.found[id]?A[id].n+' <i class="note">'+A[id].sci+'</i>':'??? (pas encore photographié)'}</li>`).join('')}</ul></details>`).join('')+'</details>').join('')+'</div><p class="note">Pour toutes les espèces de France : inpn.mnhn.fr · du monde : gbif.org</p>'}}
+$('bookT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;bookTab=b.dataset.t;for(const x of $('bookT').children)x.classList.toggle('sel',x===b);renderBook()};
+$('bookL').onclick=e=>{const b=e.target.closest('[data-id]');if(b&&S.found[b.dataset.id])openFiche(b.dataset.id,false)};
+let ficheBack='play';
+function openFiche(id,fresh){const s=A[id];ficheBack=fresh?'play':'book';
+ $('ficheC').innerHTML=`<p class="note">${fresh?'Nouvelle espèce dans ton carnet !':'Fiche du carnet'}</p><div class="card"><canvas id="fc" style="position:static;width:100%;height:120px"></canvas><h3 class="t">${s.n}</h3><p class="note"><i>${s.sci}</i> · ${s.cl} › ${s.or}</p>
+ <span class="tag">Milieu : ${({eau:'étang',roseau:'roseaux et berges',bois:'bois',prairie:'prairie'})[s.hab]}</span>${s.night?'<span class="tag">Nocturne</span>':''}<span class="tag">UICN : ${U[s.u]}</span><span class="tag">${s.pr}</span>
+ <p style="color:var(--ink);margin-top:8px">${s.f}</p></div>
+ <div class="card q"><b>Question</b><p style="color:var(--ink)">${s.q[0]}</p>${s.opts.map((o,i)=>`<button data-o="${i}">${o.t}</button>`).join('')}<p class="note" id="qr">${S.stars[id]?'Déjà réussie : 2 étoiles.':'Bonne réponse = une étoile de plus.'}</p></div>`;
+ const c=$('fc');c.width=300;c.height=120;const x=c.getContext('2d');drawA(x,150,64,s,-0.1,0,3.2);
+ $('ficheC').querySelector('.q').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=s.opts[+b.dataset.o];b.classList.add(o.ok?'ok':'ko');if(o.ok){S.stars[id]=1;save();$('qr').textContent='Bravo : 2 étoiles pour cette espèce !'}else $('qr').textContent='Pas tout à fait : relis la fiche et réessaie.'};
+ show('fiche')}
+$('ficheOk').onclick=()=>{if(ficheBack==='play'){show(null);state='play';if(Object.keys(S.found).length===IDS.length)tip('Carnet complet : tu connais tous les animaux du parc !')}else{renderBook();show('book')}};
+function show(id){for(const s of['menu','book','fiche','pause'])$(s).style.display=s===id?'flex':'none';$('hud').style.display=id?'none':'block';if(id)state=id==='fiche'?'fiche':'menu'}
+function pauseG(){state='pause';show('pause');state='pause'}
+$('pauseB').onclick=pauseG;$('resume').onclick=()=>{show(null);state='play'};$('quit').onclick=()=>show('menu');
+$('play').onclick=()=>{show(null);state='play';spawn();hudTxt();tip('Marche doucement vers un animal, attends que la barre soit verte, puis appuie sur Photo.')};
+$('bookM').onclick=()=>{renderBook();ficheBack='menu';show('book');$('bookBack').dataset.b='menu'};
+$('bookB').onclick=()=>{renderBook();show('book');$('bookBack').dataset.b='play'};
+$('bookBack').onclick=()=>{if($('bookBack').dataset.b==='play'){show(null);state='play'}else show('menu')};
+$('shot').onclick=shoot;
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;pollPad();if(state==='play'){update(dt);if(Math.floor(n/500)!==Math.floor((n-dt*1000)/500))hudTxt()}
+ if(state!=='menu'||AN.length)draw();else{cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2a5a3a';cx.fillRect(0,0,cv.width,cv.height)}requestAnimationFrame(loop)}
+show('menu');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
