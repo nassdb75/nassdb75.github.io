@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Instinct, survie sauvage</title>
+<meta name="claude:search" content="Jeu de survie animalier vu de dessus, jouable au téléphone : on incarne un prédateur ou une proie, seul ou en groupe, dans sept régions du monde, de la savane à l'Arctique, de l'Amazonie à la Sibérie. Il faut se nourrir, boire, échapper aux chasseurs ou chasser, grandir et avoir des petits pour continuer la lignée. Sept régions du monde et une encyclopédie de vingt-neuf espèces explique leurs comportements avec des cas concrets.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff6e6;--mut:#d6c7a8;--pan:rgba(24,18,10,.88);--acc:#e8a33d;--red:#e5553b;--grn:#8cc34a;--blu:#58b4e8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#120d07;color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:relative;max-width:560px;}
+@media(min-width:900px) and (orientation:landscape){#app{max-width:none}}
+#app{height:100%;margin:0 auto;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t{font-family:"Rubik Dirt",Nunito,sans-serif}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min-height:46px;padding:8px 14px;background:#3a2b17}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;display:none;padding:calc(env(safe-area-inset-top) + 8px) 10px 0}
+#bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--pan);border-radius:14px;padding:8px}
+.b{font-size:11px;color:var(--mut)}
+.b div{height:8px;background:#000;border-radius:5px;overflow:hidden;margin-top:3px}
+.b i{display:block;height:100%;border-radius:5px}
+#info{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px}
+#info span{background:var(--pan);border-radius:10px;padding:4px 10px}
+#tip{position:absolute;left:92px;right:64px;top:calc(env(safe-area-inset-top) + 92px);background:var(--pan);border-left:4px solid var(--acc);border-radius:10px;padding:8px 12px;font-size:14px;opacity:0;transition:opacity .4s}
+#tip.on{opacity:1}
+#btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+#btns button{width:84px;height:84px;border-radius:50%;font-size:14px;background:rgba(58,43,23,.9);box-shadow:0 4px 0 #1b1208}
+#sprint.on{background:var(--acc);color:#1b1208}
+#act:disabled{opacity:.35}
+#pauseB{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 92px);pointer-events:auto;width:46px;background:var(--pan)}
+</style>
+<div id="hud">
+  <div id="bars">
+    <div class="b">Faim<div><i id="bH" style="background:var(--acc)"></i></div></div>
+    <div class="b">Soif<div><i id="bT" style="background:var(--blu)"></i></div></div>
+    <div class="b">Énergie<div><i id="bE" style="background:var(--grn)"></i></div></div>
+    <div class="b">Santé<div><i id="bL" style="background:var(--red)"></i></div></div>
+  </div>
+  <div id="info"><span id="iDay">Jour 1</span><span id="iAge">Jeune</span><span id="iLin">Lignée 1 · 0 petit</span></div>
+  <div id="tip"></div>
+  <button id="pauseB" aria-label="Pause">II</button>
+  <div id="btns"><button id="act" class="t" disabled>Agir</button><button id="sprint" class="t">Sprint</button></div>
+</div>
+
+<style>
+.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto;touch-action:pan-y;background:linear-gradient(rgba(18,13,7,.55),rgba(18,13,7,.95))}
+.scr h1{margin:0;font-size:46px;line-height:1;color:#fff;text-shadow:0 4px 0 #6b3a10}
+.scr p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sp{background:var(--pan);border:2px solid transparent;border-radius:16px;padding:8px;text-align:left;display:flex;gap:8px;align-items:center}
+.sp.sel{border-color:var(--acc)}
+.sp canvas{position:static;width:54px;height:54px;flex:none}
+.sp b{display:block}
+.sp small{color:var(--mut);font-size:12px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1}
+.seg button.sel{background:var(--acc);color:#1b1208}
+.go{background:var(--acc);color:#1b1208;font-size:24px;min-height:58px;box-shadow:0 5px 0 #6b3a10}
+.card{background:var(--pan);border-radius:16px;padding:12px}
+.card h3{margin:0 0 4px;font-size:18px}
+.tag{display:inline-block;font-size:12px;background:#000;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;color:var(--mut)}
+.alt{background:#3a2b17}
+.tree details{margin:4px 0 4px 12px}.tree summary{cursor:pointer;padding:6px 0;font-weight:800}.tree ul{margin:4px 0;padding-left:20px}.tree li{margin:3px 0}
+#encyP{display:flex;flex-direction:column;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.facts span{background:#000;border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mut)}.facts b{display:block;font-size:13px;color:var(--ink)}@media(max-width:420px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{font-size:12px;color:var(--mut)}
+</style>
+<div class="scr" id="menu">
+  <h1 class="t">Instinct</h1>
+  <p>Chasser ou être chassé. Se nourrir, boire, grandir, avoir des petits : la lignée doit survivre.</p>
+  <b>Région du monde</b>
+  <div class="grid" id="regions"></div>
+  <b>Votre espèce</b>
+  <div class="grid" id="pick"></div>
+  <b>Mode</b>
+  <div class="seg" id="mode"><button data-m="solo">Seul</button><button data-m="groupe">En groupe</button></div>
+  <p id="pickInfo" class="note"></p>
+  <button class="go t" id="play">Survivre</button>
+  <button class="alt" id="encyB">Encyclopédie des espèces</button>
+  <p class="note">Jeu original nassdb75. Les fiches sont rédigées à partir de connaissances naturalistes publiques et simplifiées pour le jeu.</p>
+</div>
+
+<div class="scr" id="pause">
+  <h1 class="t">Pause</h1>
+  <div class="card" id="pauseCard"></div>
+  <button class="go t" id="resume">Reprendre</button>
+  <button class="alt" id="encyB2">Encyclopédie</button>
+  <button class="alt" id="quit">Quitter la partie</button>
+</div>
+
+<div class="scr" id="dead">
+  <h1 class="t" id="deadT">Fin</h1>
+  <div class="card" id="deadCard"></div>
+  <button class="go t" id="heir" hidden>Continuer avec un petit</button>
+  <button class="alt" id="toMenu">Menu</button>
+</div>
+
+<div class="scr" id="ency">
+  <h1 class="t" style="font-size:36px">Encyclopédie</h1>
+  <div class="seg" id="encyT"><button data-t="fiches" class="sel">Fiches</button><button data-t="arbre">Arbre</button><button data-t="adn">ADN et informatique</button></div>
+  <div id="encyP">
+  <div class="seg" id="encyF"><button data-f="" class="sel">Toutes</button><button data-f="carn">Prédateurs</button><button data-f="herb">Proies</button></div>
+  <input id="encyQ" type="search" placeholder="Rechercher une espèce, un habitat" aria-label="Rechercher" style="width:100%;font:inherit;font-size:16px;color:inherit;background:#000;border:0;border-radius:12px;padding:10px 12px;min-height:46px"><p class="note">Poids, longévité et reproduction : ordres de grandeur, ils varient selon les sources et les populations.</p><div id="encyL" style="display:grid;gap:8px"></div></div><div id="encyX" style="display:grid;gap:8px"></div>
+  <button class="alt" id="encyBack">Retour</button>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const U={LC:'Préoccupation mineure',NT:'Quasi menacé',VU:'Vulnérable',EN:'En danger',CR:'En danger critique',DD:'Données insuffisantes'};
+// ---------- banque de données des espèces (jeu + encyclopédie)
+const SP={
+ loup:{n:'Loup gris',sci:'Canis lupus',diet:'carn',c:'#8a8a86',c2:'#d8d4c8',pat:null,r:13,spd:118,spr:1.55,hp:110,pow:34,vis:330,social:1,biome:'taiga',u:'LC',dg:2,vit:'~60 km/h',hab:'Forêts, toundras et montagnes de l\'hémisphère Nord',
+  com:'Vit en meute familiale, souvent de 4 à 10 individus. Chasse surtout à l\'endurance : la meute poursuit et épuise les grands ongulés sur de longues distances.',cas:'En hiver, une meute teste un troupeau de cerfs pour repérer l\'animal le plus faible avant de lancer la vraie poursuite.'},
+ lion:{n:'Lion',sci:'Panthera leo',diet:'carn',c:'#c99a4e',c2:'#7a4f1e',pat:'mane',r:16,spd:110,spr:1.75,hp:150,pow:46,vis:320,social:1,biome:'savane',u:'VU',dg:4,vit:'~75 km/h en pointe',hab:'Savanes d\'Afrique, petite population en Inde',
+  com:'Le seul grand félin vraiment social. Les lionnes chassent souvent ensemble en encerclant la proie ; les mâles défendent le territoire de la troupe.',cas:'Plusieurs lionnes se placent en arc de cercle pendant qu\'une autre rabat les zèbres vers elles.'},
+ tigre:{n:'Tigre',sci:'Panthera tigris',diet:'carn',c:'#e08a2e',c2:'#2a1a0a',pat:'stripe',r:17,spd:104,spr:1.9,hp:170,pow:56,vis:280,social:0,biome:'jungle',u:'EN',dg:5,vit:'~60 km/h',hab:'Forêts d\'Asie du Sud et de l\'Est, mangroves, taïga',
+  com:'Solitaire et territorial. Chasse à l\'affût : approche à couvert, puis un bond court et puissant. Excellent nageur.',cas:'Caché dans les hautes herbes près d\'un point d\'eau, il attend qu\'un cerf baisse la tête pour boire.'},
+ guepard:{n:'Guépard',sci:'Acinonyx jubatus',diet:'carn',c:'#e2b860',c2:'#2a1a0a',pat:'spots',r:13,spd:112,spr:2.3,hp:80,pow:30,vis:360,social:0,biome:'savane',u:'VU',dg:2,vit:'~100 km/h sur un sprint court',hab:'Savanes et zones arides d\'Afrique, très rare en Iran',
+  com:'L\'animal terrestre le plus rapide, mais son sprint ne dure que quelques dizaines de secondes. Il perd souvent ses proies au profit des lions ou des hyènes.',cas:'Après une poursuite réussie, il doit reprendre son souffle avant de manger : c\'est là que les hyènes arrivent.'},
+ leopard:{n:'Léopard',sci:'Panthera pardus',diet:'carn',c:'#d9a44a',c2:'#2a1a0a',pat:'spots',r:14,spd:106,spr:1.8,hp:110,pow:38,vis:300,social:0,biome:'jungle',u:'VU',dg:3,vit:'~58 km/h',hab:'Afrique et Asie, des forêts aux savanes',
+  com:'Solitaire et discret, il hisse souvent ses proies dans un arbre pour les mettre à l\'abri des autres prédateurs.',cas:'Une antilope retrouvée en haut d\'un acacia, à plusieurs mètres du sol.'},
+ hyene:{n:'Hyène tachetée',sci:'Crocuta crocuta',diet:'carn',c:'#a98a5c',c2:'#3a2a16',pat:'spots',r:14,spd:108,spr:1.5,hp:120,pow:34,vis:300,social:1,biome:'savane',u:'LC',dg:3,vit:'~60 km/h',hab:'Savanes d\'Afrique subsaharienne',
+  com:'Chasseuse efficace autant que charognarde. Vit en clans dirigés par les femelles.',cas:'Un clan de hyènes chasse un gnou de nuit et le poursuit sur plusieurs kilomètres.'},
+ ours:{n:'Ours brun',sci:'Ursus arctos',diet:'carn',c:'#6b4628',c2:'#3a2414',pat:null,r:19,spd:96,spr:1.5,hp:220,pow:60,vis:240,social:0,biome:'taiga',u:'LC',dg:4,vit:'~50 km/h',hab:'Forêts et montagnes d\'Europe, d\'Asie et d\'Amérique du Nord',
+  com:'Omnivore : baies, racines, insectes, poissons et parfois de grands animaux. Il hiberne l\'hiver.',cas:'À la remontée des saumons, plusieurs ours se tolèrent au même endroit de la rivière.'},
+ renard:{n:'Renard roux',sci:'Vulpes vulpes',diet:'carn',c:'#d9692a',c2:'#f4efe6',pat:null,r:10,spd:112,spr:1.6,hp:60,pow:24,vis:280,social:0,biome:'prairie',u:'LC',dg:1,vit:'~50 km/h',hab:'Presque tout l\'hémisphère Nord, jusque dans les villes',
+  com:'Opportuniste : rongeurs, lapins, fruits, déchets. Il entend un rongeur sous la neige et plonge dessus.',cas:'En ville, des renards apprennent les horaires des poubelles.'},
+ lynx:{n:'Lynx boréal',sci:'Lynx lynx',diet:'carn',c:'#b8946a',c2:'#3a2a16',pat:'spots',r:12,spd:104,spr:1.8,hp:80,pow:30,vis:290,social:0,biome:'taiga',u:'LC',dg:1,vit:'~60 km/h',hab:'Forêts d\'Europe et d\'Asie',
+  com:'Chasseur à l\'affût, très discret, reconnaissable aux pinceaux de ses oreilles.',cas:'Il attend près d\'une coulée de chevreuils et ne poursuit que sur quelques bonds.'},
+ gazelle:{n:'Gazelle de Thomson',sci:'Eudorcas thomsonii',diet:'herb',c:'#c98a4a',c2:'#f4e8d4',pat:'flank',r:10,spd:122,spr:1.75,hp:70,pow:0,vis:330,social:1,biome:'savane',u:'NT',dg:1,vit:'~80 km/h',hab:'Savanes d\'Afrique de l\'Est',
+  com:'Vit en troupeau. Quand elle repère un prédateur, elle fait des bonds sur place (le « stotting ») pour montrer qu\'elle l\'a vu et qu\'elle est en forme.',cas:'Un guépard renonce souvent à une gazelle qui bondit haut : elle serait trop difficile à attraper.'},
+ zebre:{n:'Zèbre des plaines',sci:'Equus quagga',diet:'herb',c:'#f2f2ee',c2:'#111',pat:'stripe',r:15,spd:108,spr:1.6,hp:140,pow:0,vis:300,social:1,biome:'savane',u:'NT',dg:2,vit:'~65 km/h',hab:'Savanes d\'Afrique orientale et australe',
+  com:'Vit en groupes familiaux. Se défend par des ruades et des morsures ; les rayures brouillent la silhouette dans un troupeau en fuite.',cas:'Pendant la migration, les zèbres traversent les rivières aux côtés des gnous.'},
+ gnou:{n:'Gnou bleu',sci:'Connochaetes taurinus',diet:'herb',c:'#5a5650',c2:'#2a2622',pat:null,r:15,spd:106,spr:1.55,hp:150,pow:0,vis:280,social:1,biome:'savane',u:'LC',dg:2,vit:'~65 km/h',hab:'Savanes d\'Afrique de l\'Est et australe',
+  com:'Connu pour sa grande migration à la suite des pluies, en troupeaux immenses.',cas:'La traversée d\'une rivière à crocodiles : la masse du troupeau protège chaque individu.'},
+ lapin:{n:'Lapin de garenne',sci:'Oryctolagus cuniculus',diet:'herb',c:'#9a8468',c2:'#efe6d6',pat:null,r:7,spd:114,spr:1.9,hp:30,pow:0,vis:300,social:0,biome:'prairie',u:'EN',dg:1,vit:'~50 km/h',hab:'Prairies et garrigues ; en danger dans son aire d\'origine (péninsule Ibérique)',
+  com:'Vit dans des terriers, très vigilant. Face au danger, il se fige puis fuit en zigzag.',cas:'Un lapin frappe le sol des pattes arrière pour alerter sa colonie.'},
+ cerf:{n:'Cerf élaphe',sci:'Cervus elaphus',diet:'herb',c:'#8a5a32',c2:'#d9c4a0',pat:null,r:15,spd:110,spr:1.6,hp:130,pow:0,vis:310,social:1,biome:'taiga',u:'LC',dg:2,vit:'~60 km/h',hab:'Forêts d\'Europe, d\'Asie et d\'Afrique du Nord',
+  com:'Vit en hardes. À l\'automne, les mâles brament et s\'affrontent pour les femelles.',cas:'Une biche donne l\'alerte en frappant le sol et toute la harde s\'enfuit.'},
+ elephant:{n:'Éléphant de savane d\'Afrique',sci:'Loxodonta africana',diet:'herb',c:'#8a8680',c2:'#6a6660',pat:null,r:28,spd:80,spr:1.3,hp:600,pow:0,vis:260,social:1,biome:'savane',u:'EN',dg:4,vit:'~40 km/h',hab:'Savanes et forêts claires d\'Afrique',
+  com:'Société matriarcale : la doyenne guide le groupe et se souvient des points d\'eau pendant des décennies.',cas:'En saison sèche, la matriarche mène la famille vers un point d\'eau qu\'elle n\'a pas vu depuis des années.'},
+ crocodile:{n:'Crocodile du Nil',sci:'Crocodylus niloticus',diet:'carn',c:'#5a6a3a',c2:'#3a4424',pat:null,r:16,spd:40,spr:2.5,hp:200,pow:60,vis:120,social:0,biome:'savane',u:'LC',dg:5,vit:'très rapide sur quelques mètres',hab:'Fleuves, lacs et marais d\'Afrique',
+  com:'Prédateur d\'embuscade : immobile au bord de l\'eau, il surgit sur la proie qui vient boire.',cas:'Les gnous hésitent longtemps avant de franchir la rivière, puis traversent tous ensemble.',ency:1}};
+const BIO_D={'loup': ['30 à 60 kg', '6 à 8 ans en nature', '~63 jours', '4 à 6 petits'], 'lion': ['120 à 250 kg', '10 à 14 ans', '~110 jours', '1 à 4 petits'], 'tigre': ['100 à 300 kg', '10 à 15 ans', '~100 jours', '2 à 4 petits'], 'guepard': ['35 à 65 kg', '10 à 12 ans', '~93 jours', '3 à 5 petits'], 'leopard': ['30 à 90 kg', '12 à 17 ans', '~96 jours', '2 à 3 petits'], 'hyene': ['45 à 80 kg', '12 à 25 ans', '~110 jours', '1 à 2 petits'], 'ours': ['100 à 600 kg', '20 à 30 ans', '6 à 8 mois [implantation différée]', '1 à 3 petits'], 'renard': ['4 à 8 kg', '2 à 5 ans en nature', '~52 jours', '4 à 6 petits'], 'lynx': ['15 à 30 kg', '~15 ans', '~70 jours', '2 à 3 petits'], 'gazelle': ['15 à 30 kg', '10 à 15 ans', '~5,5 mois', '1 petit'], 'zebre': ['175 à 385 kg', '~20 ans', '~12 mois', '1 petit'], 'gnou': ['120 à 270 kg', '~20 ans', '~8,5 mois', '1 petit'], 'lapin': ['1,2 à 2,5 kg', '1 à 2 ans en nature', '~30 jours', '3 à 8 petits'], 'cerf': ['90 à 240 kg', '15 à 20 ans', '~8 mois', '1 petit'], 'elephant': ['2,5 à 6 tonnes', '60 à 70 ans', '~22 mois', '1 petit'], 'crocodile': ['200 à 750 kg', 'plusieurs décennies', "~90 jours d'incubation", '25 à 80 œufs']};
+
+Object.assign(SP,{
+ jaguar:{n:'Jaguar',sci:'Panthera onca',diet:'carn',c:'#d9a03a',c2:'#2a1a0a',pat:'spots',r:15,spd:104,spr:1.8,hp:150,pow:52,vis:280,social:0,u:'NT',dg:4,vit:'~80 km/h sur un sprint court',hab:'Forêts tropicales et zones humides d\'Amérique centrale et du Sud',
+  com:'Le plus grand félin des Amériques. Sa morsure est si puissante qu\'il peut percer le crâne ou la carapace de ses proies. Très à l\'aise dans l\'eau.',cas:'Dans le Pantanal, au Brésil, des jaguars chassent les caïmans directement dans les rivières.'},
+ anaconda:{n:'Anaconda vert',sci:'Eunectes murinus',diet:'carn',c:'#4a5a2a',c2:'#1a2010',pat:'spots',r:14,spd:40,spr:2.2,hp:160,pow:44,vis:120,social:0,u:'LC',dg:3,vit:'lent sur terre, rapide dans l\'eau',hab:'Rivières et marais d\'Amérique du Sud',
+  com:'L\'un des plus lourds serpents du monde. Il attend dans l\'eau et étouffe ses proies par constriction.',cas:'Un capybara qui vient boire est saisi depuis l\'eau.'},
+ capybara:{n:'Capybara',sci:'Hydrochoerus hydrochaeris',diet:'herb',c:'#8a6a42',c2:'#5a4428',pat:null,r:12,spd:96,spr:1.6,hp:80,pow:0,vis:280,social:1,u:'LC',dg:1,vit:'~35 km/h',hab:'Savanes humides et bords de rivières d\'Amérique du Sud',
+  com:'Le plus gros rongeur du monde, vit en groupes près de l\'eau et plonge pour échapper aux prédateurs.',cas:'Face à un jaguar, tout le groupe se jette à l\'eau en même temps.'},
+ tapir:{n:'Tapir terrestre',sci:'Tapirus terrestris',diet:'herb',c:'#3a3430',c2:'#5a524a',pat:null,r:18,spd:84,spr:1.5,hp:220,pow:0,vis:220,social:0,u:'VU',dg:1,vit:'~45 km/h',hab:'Forêts tropicales d\'Amérique du Sud',
+  com:'Solitaire et nocturne, excellent nageur. Il disperse les graines des fruits qu\'il mange : on l\'appelle le jardinier de la forêt.',cas:'Poursuivi, il fonce à travers la végétation dense jusqu\'à la rivière la plus proche.'},
+ pecari:{n:'Pécari à collier',sci:'Dicotyles tajacu',diet:'herb',c:'#4a4440',c2:'#d8d0c4',pat:null,r:10,spd:100,spr:1.6,hp:70,pow:0,vis:260,social:1,u:'LC',dg:1,vit:'~35 km/h',hab:'Forêts et déserts des Amériques',
+  com:'Vit en hardes soudées qui se défendent ensemble.',cas:'Une harde de pécaris fait face à un puma et le fait reculer.'},
+ ourspol:{n:'Ours polaire',sci:'Ursus maritimus',diet:'carn',c:'#f2f0e8',c2:'#c8c4b8',pat:null,r:20,spd:92,spr:1.5,hp:260,pow:66,vis:300,social:0,u:'VU',dg:5,vit:'~40 km/h',hab:'Banquise de l\'Arctique',
+  com:'Le plus grand carnivore terrestre. Il chasse surtout le phoque sur la banquise et dépend de la glace de mer.',cas:'Il attend près d\'un trou de respiration qu\'un phoque remonte respirer.'},
+ renpol:{n:'Renard polaire',sci:'Vulpes lagopus',diet:'carn',c:'#eceae4',c2:'#b8b4aa',pat:null,r:9,spd:108,spr:1.6,hp:50,pow:20,vis:280,social:0,u:'LC',dg:1,vit:'~45 km/h',hab:'Toundra arctique',
+  com:'Son pelage devient blanc l\'hiver. Il suit parfois les ours polaires pour manger les restes.',cas:'Il entend un lemming sous la neige et plonge la tête la première pour l\'attraper.'},
+ phoque:{n:'Phoque annelé',sci:'Pusa hispida',diet:'herb',c:'#6a6a64',c2:'#9a9a92',pat:'spots',r:12,spd:70,spr:1.6,hp:90,pow:0,vis:240,social:0,u:'LC',dg:1,vit:'lent sur la glace, rapide dans l\'eau',hab:'Banquise et mers arctiques',
+  com:'Il entretient des trous de respiration dans la glace et creuse des abris sous la neige pour ses petits. (Il mange du poisson : dans le jeu, il se nourrit dans les zones de pêche.)',cas:'Il guette le moindre bruit avant de sortir de l\'eau sur la glace.'},
+ boeuf:{n:'Bœuf musqué',sci:'Ovibos moschatus',diet:'herb',c:'#4a3424',c2:'#c8b890',pat:null,r:18,spd:84,spr:1.4,hp:240,pow:0,vis:240,social:1,u:'LC',dg:2,vit:'~60 km/h',hab:'Toundra d\'Amérique du Nord et du Groenland',
+  com:'Face aux loups, le troupeau forme un cercle, cornes vers l\'extérieur, les petits au centre.',cas:'Une meute de loups tourne autour du cercle sans trouver d\'ouverture.'},
+ renne:{n:'Renne',sci:'Rangifer tarandus',diet:'herb',c:'#8a7a62',c2:'#e8e0d0',pat:null,r:15,spd:106,spr:1.6,hp:140,pow:0,vis:300,social:1,u:'VU',dg:1,vit:'~70 km/h',hab:'Toundra et taïga de l\'Arctique',
+  com:'Fait parmi les plus longues migrations terrestres. Mâles et femelles portent des bois.',cas:'L\'hiver, il gratte la neige avec ses sabots pour atteindre le lichen.'},
+ lievre:{n:'Lièvre arctique',sci:'Lepus arcticus',diet:'herb',c:'#f4f2ec',c2:'#2a2622',pat:null,r:8,spd:116,spr:1.8,hp:35,pow:0,vis:300,social:0,u:'LC',dg:1,vit:'~60 km/h',hab:'Toundra du Canada et du Groenland',
+  com:'Il peut courir debout sur ses pattes arrière par grands bonds.',cas:'Son pelage blanc le rend presque invisible quand il reste immobile.'},
+ elan:{n:'Élan',sci:'Alces alces',diet:'herb',c:'#4a3626',c2:'#8a7a62',pat:null,r:20,spd:96,spr:1.5,hp:260,pow:0,vis:240,social:0,u:'LC',dg:3,vit:'~55 km/h',hab:'Forêts boréales de Russie, Scandinavie et Amérique du Nord',
+  com:'Le plus grand des cervidés. Solitaire, il se défend à coups de sabots.',cas:'En Sibérie, un élan adulte en bonne santé repousse souvent les loups.'},
+ sanglier:{n:'Sanglier',sci:'Sus scrofa',diet:'herb',c:'#4a3a2e',c2:'#2a2018',pat:null,r:13,spd:100,spr:1.5,hp:120,pow:0,vis:220,social:1,u:'LC',dg:2,vit:'~40 km/h',hab:'Forêts d\'Europe, d\'Asie et d\'Afrique du Nord',
+  com:'Omnivore, vit en compagnies menées par les laies. Odorat très développé.',cas:'Une laie charge pour protéger ses marcassins.'}});
+Object.assign(BIO_D,{jaguar:['45 à 120 kg','12 à 15 ans','~100 jours','1 à 4 petits'],anaconda:['30 à 100 kg','~10 ans en nature','6 à 7 mois (vivipare)','20 à 40 petits'],capybara:['35 à 65 kg','8 à 10 ans','~150 jours','2 à 8 petits'],tapir:['150 à 250 kg','25 à 30 ans','~13 mois','1 petit'],pecari:['15 à 30 kg','~15 ans','~145 jours','2 petits'],ourspol:['150 à 700 kg','20 à 25 ans','~8 mois (implantation différée)','1 à 3 petits'],renpol:['3 à 8 kg','3 à 6 ans','~52 jours','5 à 8 petits'],phoque:['50 à 70 kg','25 à 30 ans','~11 mois','1 petit'],boeuf:['180 à 400 kg','15 à 20 ans','~8 mois','1 petit'],renne:['80 à 180 kg','12 à 15 ans','~7,5 mois','1 petit'],lievre:['3 à 5 kg','3 à 5 ans','~53 jours','2 à 8 petits'],elan:['300 à 600 kg','15 à 25 ans','~8 mois','1 à 2 petits'],sanglier:['50 à 150 kg','~10 ans','~115 jours','4 à 8 petits']});
+for(const k in BIO_D){const [p,l,g,n]=BIO_D[k];Object.assign(SP[k],{poids:p,vie:l,gest:g,port:n})}
+const SRC=sci=>{const q=encodeURIComponent(sci);return[['Liste rouge UICN','https://www.iucnredlist.org/search?query='+q],['GBIF','https://www.gbif.org/species/search?q='+q],['iNaturalist','https://www.inaturalist.org/taxa/search?q='+q]]};
+const PLAY=['loup','lion','tigre','gazelle','zebre','lapin'];
+const BIO={
+ amazonie:{n:'Amazonie',zone:'Brésil, Amérique latine',g:'#2e5a2a',g2:'#2a5226',gr:'#5a9a3a',bu:'#1a4020',tr:'#0f3016',prey:['capybara','tapir','pecari'],pred:['jaguar','anaconda']},
+ arctique:{n:'Arctique',zone:'Pôle Nord, banquise et toundra',g:'#e6eef2',g2:'#d8e4ea',gr:'#b8c8a0',bu:'#9ab0b8',tr:'#c8d8e0',water:'#1a3a5a',prey:['phoque','renne','boeuf','lievre'],pred:['ourspol','renpol','loup']},
+ siberie:{n:'Sibérie',zone:'Russie, forêt boréale',g:'#6a7a5a',g2:'#627250',gr:'#8a9a62',bu:'#2a4028',tr:'#1a3020',prey:['elan','cerf','sanglier'],pred:['tigre','loup','ours']},
+ savane:{n:'Savane',zone:'Afrique de l\'Est',g:'#c8b36a',g2:'#bfa95e',gr:'#9aa84a',bu:'#6b7d3a',tr:'#5a6b2a',prey:['gazelle','zebre','gnou'],pred:['lion','hyene','guepard']},
+ taiga:{n:'Taïga',zone:'Europe du Nord, Canada',g:'#5e7a52',g2:'#56704a',gr:'#86a35a',bu:'#2f4a2a',tr:'#1f3a26',prey:['cerf','cerf','lapin'],pred:['loup','lynx','ours']},
+ jungle:{n:'Jungle',zone:'Inde, Asie du Sud',g:'#3f6a3a',g2:'#3a6236',gr:'#6aa04a',bu:'#24502a',tr:'#163a1e',prey:['cerf','cerf'],pred:['tigre','leopard']},
+ prairie:{n:'Prairie',zone:'Europe de l\'Ouest',g:'#88a85a',g2:'#80a054',gr:'#a8c46a',bu:'#4e7034',tr:'#36562a',prey:['lapin','lapin','cerf'],pred:['renard','lynx']}};
+
+// ---------- menu
+let choice='loup',mode='groupe';
+function mini(c,id){const x=c.getContext('2d');c.width=108;c.height=108;x.translate(54,58);x.rotate(-Math.PI/2);drawAnimal(x,0,0,SP[id],2.1,0,false)}
+let region='taiga';const NOPLAY=['crocodile','anaconda'];
+const regSp=r=>[...new Set([...BIO[r].pred,...BIO[r].prey])].filter(x=>!NOPLAY.includes(x));
+function buildPick(){$('regions').innerHTML=Object.entries(BIO).map(([k,b])=>`<button class="sp" data-r="${k}" style="border-left:8px solid ${b.g}"><span><b>${b.n}</b><small>${b.zone}</small></span></button>`).join('');
+ $('pick').innerHTML=regSp(region).map(id=>`<button class="sp" data-s="${id}"><canvas></canvas><span><b>${SP[id].n}</b><small>${SP[id].diet==='carn'?'Prédateur':'Proie'} · ${SP[id].social?'social':'solitaire'}</small></span></button>`).join('');
+ if(!regSp(region).includes(choice))choice=regSp(region)[0];
+ for(const b of $('pick').children)mini(b.querySelector('canvas'),b.dataset.s);menuUI()}
+$('regions').onclick=e=>{const b=e.target.closest('[data-r]');if(b){region=b.dataset.r;buildPick()}};
+function menuUI(){for(const b of $('regions').children)b.classList.toggle('sel',b.dataset.r===region);for(const b of $('pick').children)b.classList.toggle('sel',b.dataset.s===choice);for(const b of $('mode').children)b.classList.toggle('sel',b.dataset.m===mode);
+ const s=SP[choice];$('pickInfo').textContent=s.com+(s.social?'':' Espèce plutôt solitaire : en groupe, vous jouez une mère avec ses petits.')}
+$('pick').onclick=e=>{const b=e.target.closest('[data-s]');if(b){choice=b.dataset.s;menuUI()}};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;menuUI()}};
+function show(id){for(const s of['menu','pause','dead','ency'])$(s).style.display=s===id?'flex':'none';$('hud').style.display=id?'none':'block'}
+
+// ---------- encyclopédie
+
+const TAX={loup:'Mammifères|Carnivores|Canidés',renard:'Mammifères|Carnivores|Canidés',renpol:'Mammifères|Carnivores|Canidés',lion:'Mammifères|Carnivores|Félidés',tigre:'Mammifères|Carnivores|Félidés',guepard:'Mammifères|Carnivores|Félidés',leopard:'Mammifères|Carnivores|Félidés',lynx:'Mammifères|Carnivores|Félidés',jaguar:'Mammifères|Carnivores|Félidés',hyene:'Mammifères|Carnivores|Hyénidés',ours:'Mammifères|Carnivores|Ursidés',ourspol:'Mammifères|Carnivores|Ursidés',phoque:'Mammifères|Carnivores|Phocidés',gazelle:'Mammifères|Artiodactyles|Bovidés',gnou:'Mammifères|Artiodactyles|Bovidés',boeuf:'Mammifères|Artiodactyles|Bovidés',cerf:'Mammifères|Artiodactyles|Cervidés',renne:'Mammifères|Artiodactyles|Cervidés',elan:'Mammifères|Artiodactyles|Cervidés',sanglier:'Mammifères|Artiodactyles|Suidés',pecari:'Mammifères|Artiodactyles|Tayassuidés',zebre:'Mammifères|Périssodactyles|Équidés',tapir:'Mammifères|Périssodactyles|Tapiridés',elephant:'Mammifères|Proboscidiens|Éléphantidés',lapin:'Mammifères|Lagomorphes|Léporidés',lievre:'Mammifères|Lagomorphes|Léporidés',capybara:'Mammifères|Rongeurs|Caviidés',crocodile:'Reptiles|Crocodiliens|Crocodylidés',anaconda:'Reptiles|Squamates|Boïdés'};
+function tree(){const T={};for(const [id,t] of Object.entries(TAX)){const [c,o,f]=t.split('|');((T[c]=T[c]||{})[o]=T[c][o]||{})[f]=(T[c][o][f]||[]).concat(id)}
+ return `<p class="note">Règne animal → classe → ordre → famille → espèce. Touchez un niveau pour l'ouvrir. Pour aller au-delà de ces ${Object.keys(TAX).length} espèces (plus de 2 millions d'espèces décrites sur Terre), explorez l'arbre complet sur <a href="https://tree.opentreeoflife.org" target="_blank" rel="noopener" style="color:var(--acc)">Open Tree of Life</a> ou <a href="https://www.catalogueoflife.org" target="_blank" rel="noopener" style="color:var(--acc)">Catalogue of Life</a>.</p><div class="card tree"><b>Animaux</b>`+
+ Object.entries(T).map(([c,O])=>`<details open><summary>${c}</summary>`+Object.entries(O).map(([o,F])=>`<details><summary>${o} <span class="note">(${Object.values(F).flat().length})</span></summary>`+Object.entries(F).map(([f,L])=>`<details><summary>${f}</summary><ul>${L.map(id=>`<li>${SP[id].n} <i class="note">${SP[id].sci}</i> <span class="tag">${U[SP[id].u]}</span></li>`).join('')}</ul></details>`).join('')+`</details>`).join('')+`</details>`).join('')+`</div>`}
+const ADN=`<div class="card"><h3>Ce que l'ADN a changé</h3><p style="color:var(--ink)">On compare aujourd'hui les séquences d'ADN de milliers d'espèces pour reconstruire leurs liens de parenté : c'est la phylogénie moléculaire. Elle a confirmé l'essentiel des classifications anciennes et en a corrigé une partie.</p>
+<p><b>Cas concret :</b> l'ADN montre que les baleines sont plus proches des hippopotames que de tout autre animal vivant, et que les éléphants sont cousins des lamantins et des damans.</p>
+<p><b>Cas concret :</b> l'ADN environnemental permet de savoir quelles espèces vivent dans un lac à partir d'un simple verre d'eau, sans voir les animaux.</p></div>
+<div class="card"><h3>L'informatique derrière ces découvertes</h3><p style="color:var(--ink)">Séquençage à haut débit, alignement de séquences (comme BLAST), calcul d'arbres par maximum de vraisemblance ou méthodes bayésiennes, horloges moléculaires pour dater les séparations entre espèces. Ce sont des calculs lourds faits sur des grappes de serveurs : un métier à part entière, la bio-informatique.</p></div>
+<div class="card"><h3>Darwin : confirmé, corrigé, encore débattu</h3>
+<p><b>Confirmé par l'ADN :</b> toutes les espèces vivantes partagent un ancêtre commun et descendent les unes des autres avec des modifications ; la sélection naturelle explique bien des adaptations. L'ADN est aujourd'hui la preuve la plus solide de l'évolution, pas une réfutation.</p>
+<p><b>Corrigé ou complété :</b> Darwin ignorait les gènes (découverts par Mendel, puis l'ADN au XXᵉ siècle). On sait aussi que beaucoup de mutations sont neutres et se répandent par hasard (la dérive génétique), que les bactéries échangent des gènes entre elles (l'arbre devient un réseau à sa base), et que des espèces s'hybrident : les humains non africains portent un peu d'ADN de Néandertal.</p>
+<p><b>Encore débattu entre scientifiques :</b> le rythme de l'évolution (lent et continu, ou par à-coups), le poids réel de l'épigénétique, et l'importance relative de la sélection et du hasard. Ces débats portent sur le comment, pas sur le fait que l'évolution existe.</p></div>
+<div class="card"><h3>Banques de données ouvertes et fiables</h3><p class="note">
+<a href="https://www.ncbi.nlm.nih.gov/genbank/" target="_blank" rel="noopener" style="color:var(--acc)">GenBank</a> : séquences d'ADN du monde entier ·
+<a href="https://boldsystems.org" target="_blank" rel="noopener" style="color:var(--acc)">BOLD Systems</a> : codes-barres ADN des espèces ·
+<a href="https://www.ensembl.org" target="_blank" rel="noopener" style="color:var(--acc)">Ensembl</a> : génomes complets ·
+<a href="https://tree.opentreeoflife.org" target="_blank" rel="noopener" style="color:var(--acc)">Open Tree of Life</a> : arbre de toutes les espèces ·
+<a href="https://timetree.org" target="_blank" rel="noopener" style="color:var(--acc)">TimeTree</a> : âge des séparations entre espèces ·
+<a href="https://www.gbif.org" target="_blank" rel="noopener" style="color:var(--acc)">GBIF</a> : où vivent les espèces ·
+<a href="https://www.iucnredlist.org" target="_blank" rel="noopener" style="color:var(--acc)">Liste rouge UICN</a> : menaces</p></div>`;
+let encyTab='fiches';
+let encyBack='menu',encyF='',encyQ='';
+function ency(){$('encyL').innerHTML=Object.entries(SP).filter(([,s])=>(!encyF||s.diet===encyF)&&(!encyQ||(s.n+' '+s.sci+' '+s.hab).toLowerCase().includes(encyQ))).map(([id,s])=>`<div class="card"><h3>${s.n} <span class="note"><i>${s.sci}</i></span></h3>
+ <span class="tag">${s.diet==='carn'?'Prédateur':'Herbivore'}</span><span class="tag">${s.social?'Social':'Solitaire'}</span><span class="tag">UICN : ${U[s.u]}</span><span class="tag">Danger pour l'homme ${'●'.repeat(s.dg)}${'○'.repeat(5-s.dg)}</span><span class="tag">${s.vit}</span>
+ <p style="margin:6px 0 4px;color:var(--ink)">${s.com}</p><p><b>Cas concret :</b> ${s.cas}</p><div class="facts"><span>Poids<b>${s.poids}</b></span><span>Longévité<b>${s.vie}</b></span><span>Gestation<b>${s.gest}</b></span><span>Portée<b>${s.port}</b></span></div><p class="note">Classification : ${(TAX[id]||'').split('|').join(' › ')}</p><p class="note">Habitat : ${s.hab}</p><p class="note">Sources : ${SRC(s.sci).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--acc)">${n}</a>`).join(' · ')}</p></div>`).join('')}
+$('encyT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;encyTab=b.dataset.t;for(const x of $('encyT').children)x.classList.toggle('sel',x===b);$('encyP').style.display=encyTab==='fiches'?'':'none';$('encyX').innerHTML=encyTab==='arbre'?tree():encyTab==='adn'?ADN:''};
+$('encyQ').oninput=e=>{encyQ=e.target.value.toLowerCase().trim();ency()};
+$('encyF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;encyF=b.dataset.f;for(const x of $('encyF').children)x.classList.toggle('sel',x===b);ency()};
+$('encyB').onclick=()=>{encyBack='menu';ency();show('ency')};$('encyB2').onclick=()=>{encyBack='pause';ency();show('ency')};$('encyBack').onclick=()=>show(encyBack);
+
+// ---------- monde
+const WS=2600,DAY=150;let G=null,state='menu';
+function circ(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
+function spawnAnimal(id,x,y,grp,o={}){const s=SP[id];return Object.assign({id,s,x,y,vx:0,vy:0,a:R(0,6.28),hp:s.hp,maxhp:s.hp,st:100,hun:R(40,90),grp,tgt:null,rest:0,young:0,wand:R(0,6.28),hid:0},o)}
+function newGame(spId,md,heir){
+ const s=SP[spId],b=BIO[heir?heir.region:region];
+ const W=[],GR=[],BU=[],TR=[];
+ for(let i=0;i<6;i++)W.push({x:R(300,WS-300),y:R(300,WS-300),r:R(60,120)});
+ for(let i=0;i<90;i++)GR.push({x:R(60,WS-60),y:R(60,WS-60),r:R(30,70),amt:R(.5,1)});
+ for(let i=0;i<70;i++)BU.push({x:R(60,WS-60),y:R(60,WS-60),r:R(22,40)});
+ for(let i=0;i<110;i++)TR.push({x:R(0,WS),y:R(0,WS),r:R(16,30)});
+ const g={b,W,GR,BU,TR,E:[],C:[],t:heir?heir.t:DAY*.25,gen:heir?heir.gen:1,kids:0,lineKids:heir?heir.lineKids:0,mateT:0,fed:0,msgT:0,camx:0,camy:0};
+ const px=WS/2,py=WS/2;
+ const P=spawnAnimal(spId,px,py,'P',{player:1,born:g.t-(heir?0:DAY*1.2),thi:80,hun:80});
+ g.E.push(P);g.P=P;
+ if(md==='groupe'){const n=s.social?4:2;for(let i=0;i<n;i++)g.E.push(spawnAnimal(spId,px+R(-60,60),py+R(-60,60),'P',{ally:1,young:s.social?0:1,born:g.t}))}
+ if(heir)for(const k of heir.allies)g.E.push(spawnAnimal(spId,px+R(-50,50),py+R(-50,50),'P',{ally:1,young:1,born:g.t}));
+ G=g;populate(true);
+ tip(`${b.n} · ${s.n}. ${s.diet==='carn'?'Chassez : sprintez au contact d\'une proie. Mangez la carcasse avec « Agir ».':'Broutez dans l\'herbe et buvez à l\'eau avec « Agir ». Fuyez les prédateurs, cachez-vous dans les buissons.'}`);
+}
+function populate(first){const g=G,b=g.b,P=g.P,far=()=>{let x,y;do{x=R(80,WS-80);y=R(80,WS-80)}while(Math.hypot(x-P.x,y-P.y)<(first?500:700));return[x,y]};
+ const prey=g.E.filter(e=>e.s.diet==='herb'&&e.grp!=='P').length,pred=g.E.filter(e=>e.s.diet==='carn'&&e.grp!=='P').length;
+ const wantPrey=P.s.diet==='carn'?36:26,wantPred=P.s.diet==='carn'?6:9;
+ if(prey<wantPrey){const id=pick(b.prey),s=SP[id],[x,y]=far(),n=s.social?Math.floor(R(4,8)):1,grp='h'+Math.random();for(let i=0;i<n;i++)g.E.push(spawnAnimal(id,x+R(-50,50),y+R(-50,50),grp))}
+ if(pred<wantPred){const id=pick(b.pred),s=SP[id],[x,y]=far(),n=s.social?Math.floor(R(2,4)):1,grp='c'+Math.random();for(let i=0;i<n;i++)g.E.push(spawnAnimal(id,x+R(-40,40),y+R(-40,40),grp,{hun:R(60,100)}))}
+ if(first)for(let i=0;i<10;i++)populate(false)}
+
+// ---------- contrôles
+let joy=null,keys={},sprint=false,act=false;
+const cv=$('cv'),cx=cv.getContext('2d');let VW=400,VH=700,sc=1,dpr=1;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);const w=$('app').clientWidth,h=$('app').clientHeight;sc=w/400;VW=400;VH=h/sc;cv.width=w*dpr;cv.height=h*dpr}
+addEventListener('resize',rs);rs();
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();joy={id:e.pointerId,ox:(e.clientX-r.left)/sc,oy:(e.clientY-r.top)/sc,dx:0,dy:0}});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;const r=cv.getBoundingClientRect();let dx=(e.clientX-r.left)/sc-joy.ox,dy=(e.clientY-r.top)/sc-joy.oy;const d=Math.hypot(dx,dy);if(d>50){dx*=50/d;dy*=50/d}joy.dx=dx/50;joy.dy=dy/50});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id)joy=null});
+$('sprint').addEventListener('pointerdown',e=>{e.preventDefault();sprint=true;$('sprint').classList.add('on')});
+for(const ev of['pointerup','pointerleave','pointercancel'])$('sprint').addEventListener(ev,()=>{sprint=false;$('sprint').classList.remove('on')});
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();act=true});for(const ev of['pointerup','pointerleave','pointercancel'])$('act').addEventListener(ev,()=>act=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Shift')sprint=true;if(e.key.toLowerCase()==='e'||e.key===' ')act=true;if(e.key==='Escape'&&state==='play')pauseG()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==='Shift')sprint=false;if(e.key.toLowerCase()==='e'||e.key===' ')act=false});
+let tipT=0;function tip(t){$('tip').textContent=t;$('tip').classList.add('on');tipT=6}
+
+// ---------- simulation
+const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const inAny=(e,L,pad=0)=>L.find(o=>Math.hypot(e.x-o.x,e.y-o.y)<o.r+pad);
+function steer(e,dx,dy,spd,dt){const d=Math.hypot(dx,dy)||1;const tx=dx/d*spd,ty=dy/d*spd,k=Math.min(1,dt*5);e.vx+=(tx-e.vx)*k;e.vy+=(ty-e.vy)*k}
+function isNight(){const p=(G.t%DAY)/DAY;return p>.72||p<.08}
+function update(dt){
+ const g=G,P=g.P,night=isNight();g.t+=dt;
+ // joueur
+ let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.q||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.z||keys.arrowup?1:0);
+ if(joy){ix=joy.dx;iy=joy.dy}
+ const mag=Math.min(1,Math.hypot(ix,iy)),young=g.t-P.born<DAY*1.0,old=g.t-P.born>DAY*11;
+ const canSpr=sprint&&P.st>2&&mag>.1;
+ const spd=P.s.spd*(young?.85:1)*(old?.85:1)*(canSpr?P.s.spr:1)*mag;
+ steer(P,ix,iy,spd,dt);if(mag<.05){P.vx*=.8;P.vy*=.8}
+ P.st=Math.max(0,Math.min(100,P.st+(canSpr?-28:16)*dt));P.spr=canSpr;
+ P.hun=Math.max(0,P.hun-(P.s.diet==='carn'?.42:.6)*dt);P.thi=Math.max(0,P.thi-.8*dt);
+ if(P.hun<=0||P.thi<=0)P.hp-=3*dt;else if(P.hun>45&&P.thi>45)P.hp=Math.min(P.maxhp,P.hp+2*dt);
+ if(old)P.hp-=.25*dt;
+ P.hid=inAny(P,g.BU)?1:0;
+ // action contextuelle
+ const water=inAny(P,g.W,4),grass=P.s.diet==='herb'&&inAny(P,g.GR),carc=P.s.diet==='carn'&&g.C.find(c=>near(c,P)<P.s.r+16&&c.meat>0);
+ const mate=!young&&P.hun>55&&P.thi>55&&g.t-g.mateT>DAY*.8;
+ let label='Agir',can=false;
+ if(water){label='Boire';can=true}else if(carc){label='Manger';can=true}else if(grass&&grass.amt>.05){label='Brouter';can=true}else if(mate){label='Petits';can=true}
+ $('act').textContent=label;$('act').disabled=!can;
+ if(act&&can){
+  if(label==='Boire')P.thi=Math.min(100,P.thi+28*dt);
+  else if(label==='Manger'){const e=Math.min(carc.meat,22*dt);carc.meat-=e;P.hun=Math.min(100,P.hun+e)}
+  else if(label==='Brouter'){const e=Math.min(grass.amt,.12*dt);grass.amt-=e;P.hun=Math.min(100,P.hun+e*120)}
+  else if(label==='Petits'){act=false;g.mateT=g.t;const n=P.s.social?Math.floor(R(2,4)):Math.floor(R(1,3));for(let i=0;i<n;i++)g.E.push(spawnAnimal(P.id,P.x+R(-20,20),P.y+R(-20,20),'P',{ally:1,young:1,born:g.t,hp:P.s.hp*.6}));g.kids+=n;g.lineKids+=n;tip(`${n} petit${n>1?'s':''} : la lignée continue. Protégez-les jusqu'à l'âge adulte.`)}
+ }
+ // regain d'herbe
+ for(const gr of g.GR)gr.amt=Math.min(1,gr.amt+.004*dt);
+ // PNJ
+ for(const e of g.E){if(e.player||e.dead)continue;
+  const s=e.s;e.hid=inAny(e,g.BU)?1:0;e.st=Math.min(100,e.st+12*dt);
+  if(e.young&&g.t-e.born>DAY*1.2){e.young=0;e.hp=Math.max(e.hp,e.maxhp*.8)}
+  const spdY=e.young?.8:1;
+  if(e.rest>0){e.rest-=dt;e.vx*=.9;e.vy*=.9;continue}
+  if(s.diet==='herb'){
+   let th=null,td=1e9;for(const o of g.E){if(o.dead||o.s.diet!=='carn'||o.s.pow===0)continue;if(o.grp==='P'&&e.grp==='P')continue;const v=s.vis*(night?.7:1)*(o.hid?.45:1),d=near(e,o);if(d<v&&d<td){td=d;th=o}}
+   if(!th&&e.grp!=='P')for(const m of g.E)if(m.grp===e.grp&&m.flee&&near(m,e)<140){th=m.flee;break}
+   e.flee=th;
+   if(th){const sp=e.st>5;steer(e,e.x-th.x,e.y-th.y,s.spd*(sp?s.spr:1)*spdY,dt);if(sp)e.st-=26*dt}
+   else{let ax=0,ay=0,n=0,sx=0,sy=0;const lead=e.grp==='P'?P:null;
+    for(const m of g.E){if(m===e||m.grp!==e.grp||m.dead)continue;const d=near(m,e);if(d<220){ax+=m.x;ay+=m.y;n++}if(d<26){sx+=e.x-m.x;sy+=e.y-m.y}}
+    e.wand+=R(-1,1)*dt;let dx=Math.cos(e.wand)*.6,dy=Math.sin(e.wand)*.6;
+    if(lead){const d=near(e,lead);if(d>60){dx+=(lead.x-e.x)/d*2;dy+=(lead.y-e.y)/d*2}}
+    else if(n){dx+=(ax/n-e.x)/120;dy+=(ay/n-e.y)/120}
+    dx+=sx/20;dy+=sy/20;steer(e,dx,dy,s.spd*(lead&&near(e,lead)>120?1.3:.35),dt)}
+  }else{ // prédateur
+   e.hun=Math.max(0,e.hun-(1.2)*dt);
+   const lead=e.grp==='P'?P:null;
+   if(lead){ // allié du joueur prédateur
+    let tg=null;if(P.spr||P.tgtT>0){let bd=260;for(const o of g.E)if(!o.dead&&o.s.diet==='herb'&&o.grp!=='P'){const d=near(o,P);if(d<bd){bd=d;tg=o}}}
+    if(tg&&!e.young&&e.st>5){steer(e,tg.x-e.x,tg.y-e.y,s.spd*s.spr,dt);e.st-=24*dt;e.tgt=tg}
+    else{const cc=g.C.find(c=>c.meat>0&&near(c,e)<180);if(cc&&e.hun<80){steer(e,cc.x-e.x,cc.y-e.y,s.spd*.6,dt);if(near(cc,e)<20){const m=Math.min(cc.meat,10*dt);cc.meat-=m;e.hun+=m}}
+     else{const d=near(e,P);steer(e,P.x-e.x+Math.cos(e.wand)*50,P.y-e.y+Math.sin(e.wand)*50,d>90?s.spd*1.2:s.spd*.2,dt)}e.tgt=null}
+   }else{
+    const cc=g.C.find(c=>c.meat>0&&near(c,e)<200);
+    if(cc&&e.hun<90){steer(e,cc.x-e.x,cc.y-e.y,s.spd*.7,dt);if(near(cc,e)<20){const m=Math.min(cc.meat,8*dt);cc.meat-=m;e.hun+=m*1.5;e.vx*=.5;e.vy*=.5}}
+    else if(e.hun<70){
+     if(!e.tgt||e.tgt.dead||near(e,e.tgt)>s.vis*1.4){e.tgt=null;let bd=1e9;for(const o of g.E){if(o.dead||o.s.diet!=='herb')continue;const v=s.vis*(night?1.15:1)*(o.hid?.4:1),d=near(o,e);if(d<v&&d<bd){bd=d;e.tgt=o}}
+      if(e.tgt)for(const m of g.E)if(m.grp===e.grp&&!m.tgt)m.tgt=e.tgt}
+     if(e.tgt&&e.st>3){steer(e,e.tgt.x-e.x,e.tgt.y-e.y,s.spd*s.spr,dt);e.st-=(s.spr>2?40:22)*dt;if(e.st<=3){e.rest=R(2,4);e.tgt=null}}
+     else{e.wand+=R(-1,1)*dt;steer(e,Math.cos(e.wand),Math.sin(e.wand),s.spd*.4,dt)}
+    }else{e.wand+=R(-.8,.8)*dt;let dx=Math.cos(e.wand),dy=Math.sin(e.wand);for(const m of g.E)if(m.grp===e.grp&&m!==e&&near(m,e)>150){dx+=(m.x-e.x)/150;dy+=(m.y-e.y)/150;break}steer(e,dx,dy,s.spd*.3,dt)}
+   }
+  }
+ }
+ // attaques
+ for(const a of g.E){if(a.dead||a.s.diet!=='carn'||a.s.pow===0||a.young)continue;
+  const attacking=a.player?a.spr||(Math.hypot(a.vx,a.vy)>a.s.spd*.9):(a.tgt||a.ally);if(!attacking)continue;
+  for(const v of g.E){if(v.dead||v.s.diet!=='herb')continue;if(a.grp==='P'&&v.grp==='P')continue;
+   if(near(a,v)<a.s.r+v.s.r+2){v.hp-=a.s.pow*(a.player&&a.spr?1.3:1)*dt;
+    if(v.player){P.hurt=.3;if(Math.random()<dt*2)tip('Vous êtes attaqué : sprintez vers un buisson ou vers le troupeau !')}
+    if(v.hp<=0){v.dead=1;g.C.push({x:v.x,y:v.y,meat:v.s.hp*.8,id:v.id,a:v.a});if(a.player||a.grp==='P'){g.fed++;if(g.fed===1)tip('Proie abattue. Restez sur la carcasse et maintenez « Manger ».')}}}}}
+ // déplacements
+ for(const e of g.E){if(e.dead)continue;const sl=inAny(e,g.W)&&e.s.diet!=='herb'||inAny(e,g.W)?.55:1;e.x=Math.max(10,Math.min(WS-10,e.x+e.vx*dt*sl));e.y=Math.max(10,Math.min(WS-10,e.y+e.vy*dt*sl));
+  if(Math.hypot(e.vx,e.vy)>8)e.a=Math.atan2(e.vy,e.vx)}
+ // nettoyage et repeuplement
+ g.E=g.E.filter(e=>!e.dead||e.player);g.C=g.C.filter(c=>c.meat>1);
+ for(const c of g.C)c.meat-=.15*dt;
+ if(Math.random()<dt*.5)populate(false);
+ for(const e of g.E)if(!e.player&&e.grp!=='P'&&near(e,P)>1600)e.dead=1;
+ // conseils de comportement
+ g.msgT-=dt;if(g.msgT<=0){g.msgT=25;const s=P.s;const M=s.diet==='carn'?[s.social?'Chassez avec le groupe : vos alliés suivent la proie que vous poursuivez.':'Solitaire : approchez à couvert dans les buissons, puis sprintez au dernier moment.','La nuit, les proies vous voient moins bien.','Un sprint vide l\'énergie : choisissez une proie isolée ou jeune.']:['En troupeau, vous êtes alerté dès qu\'un congénère fuit.','Dans un buisson, les prédateurs vous repèrent beaucoup moins.','La nuit est le moment le plus dangereux : restez près du groupe.'];tip(pick(M))}
+ if(P.hp<=0)die();
+}
+function die(){state='dead';const g=G,heirs=g.E.filter(e=>e.ally&&!e.dead);
+ const days=Math.floor((g.t-g.P.born)/DAY);
+ $('deadT').textContent=heirs.length?'La lignée continue':'Fin de la lignée';
+ $('deadCard').innerHTML=`<p style="color:var(--ink)">${g.P.s.n} · génération ${g.gen}</p><p>Âge atteint : ${days} jour${days>1?'s':''} · proies abattues : ${g.fed} · petits : ${g.kids}</p><p>Total de la lignée : ${g.lineKids} petit${g.lineKids>1?'s':''}</p>`;
+ $('heir').hidden=!heirs.length;show('dead');
+ try{const b=+localStorage.getItem('instinct_best')||0;if(g.lineKids>b)localStorage.setItem('instinct_best',g.lineKids)}catch(e){}}
+$('heir').onclick=()=>{const g=G,heirs=g.E.filter(e=>e.ally&&!e.dead);const h={region:region,t:g.t,gen:g.gen+1,lineKids:g.lineKids,allies:heirs.slice(1)};newGame(g.P.id,'solo',h);G.gen=h.gen;state='play';show(null);tip('Génération '+G.gen+' : vous incarnez désormais un des petits.')};
+
+// ---------- dessin
+function drawAnimal(c,x,y,s,k,t,run){
+ const r=s.r;c.save();c.translate(x,y);c.scale(k,k);
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(2,3,r*1.25,r*.75,0,0,7);c.fill();
+ const leg=run?Math.sin(t*18)*r*.25:0;c.fillStyle=s.c2;
+ for(const [lx,ly] of [[r*.6,r*.55],[r*.6,-r*.55],[-r*.6,r*.55],[-r*.6,-r*.55]]){c.beginPath();c.ellipse(lx+(ly>0?leg:-leg),ly,r*.22,r*.14,0,0,7);c.fill()}
+ c.strokeStyle=s.c;c.lineWidth=r*.18;c.lineCap='round';c.beginPath();c.moveTo(-r*1.1,0);c.quadraticCurveTo(-r*1.5,Math.sin(t*6)*r*.3,-r*1.8,Math.sin(t*6+1)*r*.4);c.stroke();
+ c.fillStyle=s.c;c.beginPath();c.ellipse(0,0,r*1.15,r*.62,0,0,7);c.fill();
+ if(s.pat==='stripe'){c.strokeStyle=s.c2;c.lineWidth=r*.12;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*r*.3,-r*.58);c.quadraticCurveTo(i*r*.3+r*.1,0,i*r*.3,r*.58);c.stroke()}}
+ if(s.pat==='spots'){c.fillStyle=s.c2;for(let i=0;i<9;i++)circ(c,Math.cos(i*2.4)*r*.7,Math.sin(i*1.7)*r*.35,r*.09,s.c2)}
+ if(s.pat==='flank'){c.fillStyle=s.c2;c.beginPath();c.ellipse(0,0,r*.9,r*.28,0,0,7);c.fill();c.fillStyle='#2a1a0a';c.fillRect(-r*.8,-r*.36,r*1.6,r*.08);c.fillRect(-r*.8,r*.28,r*1.6,r*.08)}
+ if(s.pat==='mane')circ(c,r*1.05,0,r*.62,s.c2);
+ circ(c,r*1.25,0,r*.42,s.c);
+ c.fillStyle=s.c2;circ(c,r*1.25,-r*.38,r*.14,s.pat==='mane'?s.c2:s.c);circ(c,r*1.25,r*.38,r*.14,s.pat==='mane'?s.c2:s.c);
+ if(s===SP.cerf||s===SP.gazelle||s===SP.gnou||s===SP.renne||s===SP.elan||s===SP.boeuf){c.strokeStyle='#3a2a16';c.lineWidth=r*.08;c.beginPath();c.moveTo(r*1.3,-r*.25);c.lineTo(r*1.0,-r*.75);c.moveTo(r*1.3,r*.25);c.lineTo(r*1.0,r*.75);c.stroke()}
+ if(s===SP.elephant){c.fillStyle=s.c2;c.beginPath();c.ellipse(r*.9,-r*.55,r*.45,r*.3,0,0,7);c.ellipse(r*.9,r*.55,r*.45,r*.3,0,0,7);c.fill();c.strokeStyle=s.c;c.lineWidth=r*.18;c.beginPath();c.moveTo(r*1.6,0);c.lineTo(r*2.1,Math.sin(t*3)*r*.2);c.stroke()}
+ circ(c,r*1.6,0,r*.12,'#1a1208');c.restore()}
+function draw(){
+ const g=G,P=g.P,b=g.b,c=cx;c.setTransform(dpr*sc,0,0,dpr*sc,0,0);
+ g.camx+=(P.x-VW/2-g.camx)*.12;g.camy+=(P.y-VH/2-g.camy)*.12;const ox=-g.camx,oy=-g.camy,t=g.t;
+ c.fillStyle=b.g;c.fillRect(0,0,VW,VH);
+ c.save();c.translate(ox,oy);
+ const vis=o=>o.x+o.r+40>g.camx&&o.x-o.r-40<g.camx+VW&&o.y+o.r+40>g.camy&&o.y-o.r-40<g.camy+VH;
+ c.fillStyle=b.g2;for(let i=Math.floor(g.camx/80);i<(g.camx+VW)/80;i++)for(let j=Math.floor(g.camy/80);j<(g.camy+VH)/80;j++)if((i*7+j*13)%5===0)c.fillRect(i*80+((i*31)%40),j*80+((j*17)%40),26,6);
+ c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=6;c.strokeRect(0,0,WS,WS);
+ for(const w of g.W)if(vis(w)){circ(c,w.x,w.y,w.r+8,'rgba(90,70,40,.5)');circ(c,w.x,w.y,w.r,b.water||'#3f86b0');circ(c,w.x-w.r*.2,w.y-w.r*.25,w.r*.5,'rgba(255,255,255,.12)')}
+ for(const gr of g.GR)if(vis(gr)){c.globalAlpha=.25+gr.amt*.6;circ(c,gr.x,gr.y,gr.r,b.gr);c.globalAlpha=1}
+ for(const cc of g.C)if(vis({x:cc.x,y:cc.y,r:20})){c.save();c.translate(cc.x,cc.y);c.rotate(cc.a);c.globalAlpha=.85;drawAnimal(c,0,0,SP[cc.id],1,0,false);c.restore();circ(c,cc.x,cc.y,6,'#8a1a10');c.globalAlpha=1}
+ for(const e of g.E){if(!vis({x:e.x,y:e.y,r:40}))continue;c.save();c.translate(e.x,e.y);c.rotate(e.a);
+  drawAnimal(c,0,0,e.s,e.young?.65:1,t+e.x*.01,Math.hypot(e.vx,e.vy)>20);c.restore();
+  if(e.player){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.s.r+10,0,7);c.stroke()}
+  else if(e.grp==='P'){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.5;c.beginPath();c.arc(e.x,e.y,e.s.r*(e.young?.65:1)+7,0,7);c.stroke()}
+  else if(e.s.diet==='carn'&&P.s.diet==='herb'&&e.tgt===P){c.fillStyle='#e5553b';c.font='16px Nunito';c.textAlign='center';c.fillText('!',e.x,e.y-e.s.r-10)}}
+ for(const bu of g.BU)if(vis(bu)){c.globalAlpha=(P.hid&&near(P,bu)<bu.r+5)?.55:.95;circ(c,bu.x,bu.y,bu.r,b.bu);circ(c,bu.x-bu.r*.3,bu.y-bu.r*.3,bu.r*.6,b.bu);c.globalAlpha=1}
+ for(const tr of g.TR)if(vis(tr)){circ(c,tr.x+5,tr.y+6,tr.r,'rgba(0,0,0,.25)');circ(c,tr.x,tr.y,tr.r,b.tr);circ(c,tr.x-tr.r*.3,tr.y-tr.r*.3,tr.r*.55,'rgba(255,255,255,.07)')}
+ c.restore();
+ // jour et nuit
+ const p=(g.t%DAY)/DAY,dark=p>.72?Math.min(.62,(p-.72)*5):p<.08?.62-p*7.7:0;
+ if(dark>0){const sx=P.x+ox,sy=P.y+oy,gr=c.createRadialGradient(sx,sy,40,sx,sy,240);gr.addColorStop(0,`rgba(8,10,30,${dark*.3})`);gr.addColorStop(1,`rgba(8,10,30,${dark})`);c.fillStyle=gr;c.fillRect(0,0,VW,VH)}
+ if(p>.6&&p<.72){c.fillStyle=`rgba(255,120,40,${(p-.6)*1.2})`;c.fillRect(0,0,VW,VH)}
+ if(P.hurt>0){c.fillStyle=`rgba(229,85,59,${P.hurt})`;c.fillRect(0,0,VW,VH)}
+ if(joy){c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.beginPath();c.arc(joy.ox,joy.oy,50,0,7);c.stroke();circ(c,joy.ox+joy.dx*50,joy.oy+joy.dy*50,20,'rgba(255,255,255,.5)')}
+ // mini-carte
+ const m=70,mx=10,my=96;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(mx,my,m,m);
+ for(const w of g.W)circ(c,mx+w.x/WS*m,my+w.y/WS*m,Math.max(2,w.r/WS*m),'#3f86b0');
+ for(const e of g.E){if(near(e,P)>700&&!e.player)continue;c.fillStyle=e.player?'#fff':e.grp==='P'?'#ddd':e.s.diet==='carn'?'#e5553b':'#f2d36a';c.fillRect(mx+e.x/WS*m-1.5,my+e.y/WS*m-1.5,3,3)}
+}
+function hud(){const g=G,P=g.P,age=(g.t-P.born)/DAY;
+ $('bH').style.width=P.hun+'%';$('bT').style.width=P.thi+'%';$('bE').style.width=P.st+'%';$('bL').style.width=Math.max(0,P.hp/P.maxhp*100)+'%';
+ $('iDay').textContent=(isNight()?'Nuit ':'Jour ')+(Math.floor(g.t/DAY)+1);
+ $('iAge').textContent=age<1?'Jeune':age>11?'Vieux':'Adulte';
+ $('iLin').textContent=`Génération ${g.gen} · ${g.kids} petit${g.kids>1?'s':''}`}
+
+// ---------- boucle et écrans
+function pauseG(){state='pause';const s=G.P.s;$('pauseCard').innerHTML=`<h3>${s.n}</h3><p style="color:var(--ink)">${s.com}</p><p style="margin-top:6px"><b>Cas concret :</b> ${s.cas}</p><p class="note" style="margin-top:6px">Déplacement : glissez le doigt sur l'écran (ou flèches, ZQSD). Sprint : bouton ou Maj. Agir : bouton ou E. Manette : stick gauche, A pour agir, B ou gâchette pour sprinter, Start pour la pause.</p>`;show('pause')}
+$('pauseB').onclick=pauseG;$('resume').onclick=()=>{state='play';show(null)};
+$('quit').onclick=$('toMenu').onclick=()=>{state='menu';show('menu')};
+$('play').onclick=()=>{newGame(choice,mode);state='play';show(null)};
+let last=performance.now();
+// ---------- manette de console (Gamepad API)
+let padPrev={};
+function pollPad(){const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(Boolean);if(!gp)return;
+ const ax=gp.axes[0]||0,ay=gp.axes[1]||0,dz=.18,B=i=>gp.buttons[i]&&gp.buttons[i].pressed,once=i=>B(i)&&!padPrev[i];
+ if(state==='play'){
+  if(Math.hypot(ax,ay)>dz)joy={id:'pad',ox:VW/2,oy:VH-140,dx:ax,dy:ay};else if(joy&&joy.id==='pad')joy=null;
+  sprint=B(1)||B(7)||B(5);$('sprint').classList.toggle('on',sprint);act=B(0);if(once(9))pauseG();
+ }else{const scr=['menu','pause','dead','ency'].map($).find(e=>e.style.display==='flex');if(scr){
+  const f=[...scr.querySelectorAll('button:not([hidden])')];let i=f.indexOf(document.activeElement);
+  if(once(13)||once(15)||(ay>.6&&!padPrev.ay)||(ax>.6&&!padPrev.ax)){f[(i+1)%f.length].focus()}
+  if(once(12)||once(14)||(ay<-.6&&!padPrev.ay)||(ax<-.6&&!padPrev.ax)){f[(i-1+f.length)%f.length].focus()}
+  if(once(0)&&document.activeElement&&scr.contains(document.activeElement))document.activeElement.click();
+  if(once(1)&&state==='pause')$('resume').click()}}
+ padPrev={};gp.buttons.forEach((b,i)=>padPrev[i]=b.pressed);padPrev.ax=Math.abs(ax)>.6;padPrev.ay=Math.abs(ay)>.6}
+addEventListener('gamepadconnected',()=>tip('Manette détectée : stick gauche pour bouger, A pour agir, B ou gâchette pour sprinter, Start pour la pause.'));
+function loop(n){pollPad();const dt=Math.min(.05,(n-last)/1000);last=n;
+ if(G&&state==='play'){update(dt);if(G.P.hurt>0)G.P.hurt-=dt;tipT-=dt;if(tipT<=0)$('tip').classList.remove('on')}
+ if(G&&state!=='menu')draw();else{cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2a1f10';cx.fillRect(0,0,cv.width,cv.height)}
+ if(G&&state==='play'&&Math.floor(n/200)!==Math.floor((n-dt*1000)/200))hud();
+ requestAnimationFrame(loop)}
+buildPick();show('menu');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

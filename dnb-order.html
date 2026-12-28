@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNB Order — maquette cliquable · nassdb75</title>
+<style>
+:root{--nuit:#0b0f1c;--n2:#131a2e;--carte:#182039;--rouge:#d01c2b;--r2:#ff3b4a;--or:#d4af37;--t:#eef0f6;--g:#9aa3b8;--l:#2a3354}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,rgba(208,28,43,.3),transparent 60%),var(--nuit);color:var(--t);min-height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:30px;flex-wrap:wrap}
+.side{max-width:380px}.side h1{font-size:2.2rem;font-weight:900;line-height:1.05;margin:10px 0}.side h1 span{color:var(--r2)}
+.side p{color:#c4cad8;margin:10px 0}.eye{color:var(--or);font-weight:700;letter-spacing:3px;font-size:.75rem}
+.note{font-size:.8rem;color:var(--g);border:1px dashed var(--l);border-radius:12px;padding:10px;margin-top:14px}
+.phone{width:360px;height:740px;border:12px solid #1d2440;border-radius:44px;background:#0f1428;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--l)}
+.top b{font-size:1.05rem}.top small{color:var(--or);font-weight:700}
+.scr{flex:1;overflow-y:auto;padding:16px 18px;display:none}.scr.on{display:block}
+h2{font-size:1.25rem;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:.95rem;cursor:pointer;margin-top:12px;color:#fff;background:var(--rouge)}
+.btn.s{background:transparent;border:1px solid var(--l);color:var(--t)}
+.choice{display:grid;gap:10px}
+.opt{border:1px solid var(--l);background:var(--n2);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--t);font-size:.92rem}
+.opt b{display:block;font-size:1rem;margin-bottom:3px}.opt.sel{border-color:var(--r2);box-shadow:0 0 0 2px rgba(255,59,74,.35)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tab{flex:0 0 auto;padding:8px 12px;border-radius:999px;background:#1a2140;color:var(--g);font-size:.8rem;cursor:pointer;border:0}
+.tab.on{background:var(--rouge);color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--l)}
+.item b{display:block;font-size:.95rem}.item small{color:var(--g);font-size:.78rem}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;border-radius:9px;border:1px solid var(--l);background:var(--n2);color:var(--t);font-size:1.1rem;cursor:pointer}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 16px;background:linear-gradient(transparent,#0f1428 30%)}
+.bar .btn{margin:0}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l);background:var(--n2);color:var(--t);margin-top:6px;font-size:.9rem}
+label{display:block;font-size:.8rem;color:var(--g);margin-top:12px}
+.map{height:150px;border-radius:14px;margin-top:12px;position:relative;overflow:hidden;background:repeating-linear-gradient(160deg,#12305a 0 12px,#0f2a50 12px 24px)}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--r2);box-shadow:0 0 0 6px rgba(255,59,74,.3)}
+.boat{position:absolute;font-size:22px;transition:left 1s linear,top 1s linear}
+.steps{margin-top:14px}.st{display:flex;gap:10px;align-items:center;padding:9px 0;color:var(--g);font-size:.9rem}
+.st i{width:22px;height:22px;border-radius:50%;border:2px solid var(--l);flex:0 0 auto}
+.st.ok{color:var(--t)}.st.ok i{background:var(--r2);border-color:var(--r2)}
+.pts{background:linear-gradient(135deg,var(--carte),#2a1520);border:1px solid var(--l);border-radius:14px;padding:14px;margin-top:14px}
+.pts b{color:var(--or);font-size:1.4rem}
+.warn{font-size:.78rem;color:var(--or);margin-top:8px}
+.logo{display:flex;align-items:center;gap:8px}
+</style></head><body>
+<div class="side"><div class="eye">NASSDB75 · MAQUETTE</div><h1>DNB <span>Order</span></h1>
+<p>Maquette cliquable de l'application de commande Die Niet Beweegt : Click &amp; Collect, livraison à terre et livraison aux yachts.</p>
+<p>Cliquez dans le téléphone pour suivre une commande de bout en bout.</p>
+<div class="note">Démonstration : aucune commande n'est envoyée, aucun paiement n'est demandé, aucune donnée n'est enregistrée. Prix volontairement absents. Service sous réserve des autorisations locales.</div></div>
+
+<div class="phone">
+<div class="top"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l7 2.5V11c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V4.5z" fill="#d01c2b"/><path d="M8 13q1-1 2 0t2 0 2 0 2 0" stroke="#d4af37" stroke-width="1.6" fill="none"/></svg><b>DNB Order</b></div><small id="ville">—</small></div>
+
+<section class="scr on" id="s1"><h2>Où êtes-vous ?</h2>
+<div class="choice" id="villes">
+<button class="opt" data-v="Saint-Quentin"><b>Saint-Quentin</b>Bowkit Truck · Juice Bar</button>
+<button class="opt" data-v="Miami"><b>Miami</b>Sea Runner · marinas et mouillages</button>
+<button class="opt" data-v="Barcelona"><b>Barcelona</b>Sea Runner · ports et mouillages</button></div>
+<h2 style="margin-top:20px">Comment recevoir ?</h2>
+<div class="choice" id="modes">
+<button class="opt" data-m="collect"><b>Click &amp; Collect</b>Je retire au camion, au bar ou au ponton</button>
+<button class="opt" data-m="terre"><b>Livraison à terre</b>Autour du point de vente</button>
+<button class="opt" data-m="yacht"><b>Livraison en mer</b>Sur mon bateau au mouillage</button></div>
+<button class="btn" onclick="go('s2')">Voir la carte</button></section>
+
+<section class="scr" id="s2"><h2>La carte</h2>
+<div class="tabs" id="tabs"></div><div id="liste"></div><div style="height:80px"></div>
+<div class="bar"><button class="btn" id="vp" onclick="go('s3')">Mon panier (0)</button></div></section>
+
+<section class="scr" id="s3"><h2>Mon panier</h2><div id="panier"></div>
+<div id="dest"></div>
+<p class="warn">Total, frais et délai calculés à la validation.</p>
+<button class="btn" onclick="valider()">Valider la commande (démo)</button>
+<button class="btn s" onclick="go('s2')">Ajouter autre chose</button></section>
+
+<section class="scr" id="s4"><h2 id="t4">Commande en cours</h2>
+<div class="map" id="map"><div class="dot" style="right:40px;top:40px"></div><div class="boat" id="boat" style="left:20px;top:110px">🛥️</div></div>
+<div class="steps" id="steps"></div>
+<div class="pts">Carteo · points fidélité<br><b id="pts">+0</b> points sur cette commande</div>
+<button class="btn s" onclick="location.reload()">Recommencer la démo</button></section>
+</div>
+
+<script>
+const menu={"Bowkit":["Bowkit Classic|Steak, cheddar, sauce signature","Bowkit Double|Deux steaks, double fromage","Bowkit Signature|Recette maison, sauce fumée","Bowkit Chicken|Poulet croustillant","Original Bowl|Frites, protéine, fromage, légumes"],
+"Kapsalon":["Kapsalon Classic|Frites, viande, fromage gratiné, salade","Kapsalon XL|Format partage","Kebab charbon|Broche penchée au-dessus des braises"],
+"Juice Bar":["Jus pressé minute|Orange, pomme, gingembre","Smoothie fruits rouges|Fraise, framboise, banane","Mocktail maison|Sans alcool, menthe et citron vert"],
+"Sides":["Frites à la belge|Double cuisson","Tenders|Poulet pané","Onion rings|Croustillants"]};
+let ville="",mode="",cart={},cat="Bowkit";
+const $=id=>document.getElementById(id);
+function sel(group,attr,cb){document.querySelectorAll('#'+group+' .opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+group+' .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');cb(b.dataset[attr]);});}
+sel('villes','v',v=>{ville=v;$('ville').textContent=v;const y=document.querySelector('[data-m=yacht]');y.style.display=v==='Saint-Quentin'?'none':'block';});
+sel('modes','m',m=>mode=m);
+function go(id){if(id==='s2'&&(!ville||!mode)){alert('Choisissez une ville et un mode.');return;}
+document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');if(id==='s2')renderMenu();if(id==='s3')renderCart();}
+function renderMenu(){$('tabs').innerHTML=Object.keys(menu).map(c=>`<button class="tab ${c===cat?'on':''}" onclick="cat='${c}';renderMenu()">${c}</button>`).join('');
+$('liste').innerHTML=menu[cat].map(x=>{const[n,d]=x.split('|');const q=cart[n]||0;return `<div class="item"><div><b>${n}</b><small>${d}</small></div><div class="qty"><button onclick="add('${n}',-1)">−</button><span>${q}</span><button onclick="add('${n}',1)">+</button></div></div>`}).join('');
+const t=Object.values(cart).reduce((a,b)=>a+b,0);$('vp').textContent=`Mon panier (${t})`;}
+function add(n,d){cart[n]=Math.max(0,(cart[n]||0)+d);if(!cart[n])delete cart[n];renderMenu();}
+function renderCart(){const k=Object.keys(cart);$('panier').innerHTML=k.length?k.map(n=>`<div class="item"><b>${n}</b><span>× ${cart[n]}</span></div>`).join(''):'<p style="color:#9aa3b8">Panier vide.</p>';
+let h='';if(mode==='collect')h=`<label>Retrait à</label><select><option>${ville==='Saint-Quentin'?'Bowkit Truck':'Ponton de la marina'}</option></select><label>Heure de retrait</label><input type="time" value="19:30">`;
+else if(mode==='terre')h=`<label>Adresse de livraison</label><input placeholder="Rue, numéro, ville">`;
+else h=`<label>Nom du bateau</label><input placeholder="Ex. Blue Lady"><label>Canal VHF</label><input placeholder="Ex. 72"><button class="btn s" onclick="this.textContent='📍 Position GPS partagée (démo)'">📍 Partager la position du bateau</button><p class="warn">Livraison seulement en zone autorisée et si la météo le permet.</p>`;
+$('dest').innerHTML=h;}
+function valider(){if(!Object.keys(cart).length){alert('Ajoutez au moins un produit.');return;}
+go('s4');const y=mode==='yacht';$('map').style.display=y?'block':'none';$('t4').textContent=y?'Sea Runner en route':'Commande en préparation';
+const st=y?['Commande reçue','Zone, météo et créneau vérifiés','Préparation, coffres scellés','Départ de Sea Runner','Contact VHF et remise au bord']:(mode==='collect'?['Commande reçue','En préparation','Prête au retrait']:['Commande reçue','En préparation','En livraison','Livrée']);
+$('steps').innerHTML=st.map((s,i)=>`<div class="st" id="st${i}"><i></i>${s}</div>`).join('');
+const n=Object.values(cart).reduce((a,b)=>a+b,0);$('pts').textContent='+'+(n*10);
+st.forEach((_,i)=>setTimeout(()=>{$('st'+i).classList.add('ok');if(y){const b=$('boat');b.style.left=(20+i*60)+'px';b.style.top=(110-i*16)+'px';}},900*(i+1)));}
+</script></body></html>
