@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Instinct, survie sauvage</title>
 <meta name="claude:search" content="Jeu de survie animalier vu de dessus, jouable au téléphone : on incarne un prédateur ou une proie, seul ou en groupe, dans sept régions du monde, de la savane à l'Arctique, de l'Amazonie à la Sibérie. Il faut se nourrir, boire, échapper aux chasseurs ou chasser, grandir et avoir des petits pour continuer la lignée. Sept régions du monde et une encyclopédie de vingt-neuf espèces explique leurs comportements avec des cas concrets.">
-<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style id="pf">@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(poppins-700.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(poppins-800.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--ink:#fff6e6;--mut:#d6c7a8;--pan:rgba(24,18,10,.88);--acc:#e8a33d;--red:#e5553b;--grn:#8cc34a;--blu:#58b4e8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#120d07;color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#120d07;color:var(--ink);font:600 15px/1.4 Poppins,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{position:relative;max-width:560px;}
 @media(min-width:900px) and (orientation:landscape){#app{max-width:none}}
 #app{height:100%;margin:0 auto;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.t{font-family:"Rubik Dirt",Nunito,sans-serif}
+.t{font-family:"Poppins",Poppins,sans-serif}
 button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min-height:46px;padding:8px 14px;background:#3a2b17}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="canonical" href="https://nassdb75.github.io/instinct.html"><meta property="og:image" content="https://nassdb75.github.io/partage.jpg"><style id="nr">.sk{position:absolute;left:12px;top:-90px;z-index:999;background:#F2B301!important;color:#141216!important;padding:14px 20px;border-radius:0 0 10px 10px;font-weight:700}.sk:focus{top:0}h1:focus{outline:0}</style></head>
+<body><a class="sk" href="#contenu">Aller au contenu</a>
 <div id="app">
 <canvas id="cv"></canvas>
 
@@ -77,7 +77,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .note{font-size:12px;color:var(--mut)}
 </style>
 <div class="scr" id="menu">
-  <h1 class="t">Instinct</h1>
+  <h1 id="contenu" tabindex="-1" class="t">Instinct</h1>
   <p>Chasser ou être chassé. Se nourrir, boire, grandir, avoir des petits : la lignée doit survivre.</p>
   <b>Région du monde</b>
   <div class="grid" id="regions"></div>
@@ -416,7 +416,7 @@ function draw(){
   drawAnimal(c,0,0,e.s,e.young?.65:1,t+e.x*.01,Math.hypot(e.vx,e.vy)>20);c.restore();
   if(e.player){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.s.r+10,0,7);c.stroke()}
   else if(e.grp==='P'){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.5;c.beginPath();c.arc(e.x,e.y,e.s.r*(e.young?.65:1)+7,0,7);c.stroke()}
-  else if(e.s.diet==='carn'&&P.s.diet==='herb'&&e.tgt===P){c.fillStyle='#e5553b';c.font='16px Nunito';c.textAlign='center';c.fillText('!',e.x,e.y-e.s.r-10)}}
+  else if(e.s.diet==='carn'&&P.s.diet==='herb'&&e.tgt===P){c.fillStyle='#e5553b';c.font='16px Poppins';c.textAlign='center';c.fillText('!',e.x,e.y-e.s.r-10)}}
  for(const bu of g.BU)if(vis(bu)){c.globalAlpha=(P.hid&&near(P,bu)<bu.r+5)?.55:.95;circ(c,bu.x,bu.y,bu.r,b.bu);circ(c,bu.x-bu.r*.3,bu.y-bu.r*.3,bu.r*.6,b.bu);c.globalAlpha=1}
  for(const tr of g.TR)if(vis(tr)){circ(c,tr.x+5,tr.y+6,tr.r,'rgba(0,0,0,.25)');circ(c,tr.x,tr.y,tr.r,b.tr);circ(c,tr.x-tr.r*.3,tr.y-tr.r*.3,tr.r*.55,'rgba(255,255,255,.07)')}
  c.restore();

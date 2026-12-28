@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portefeuille patrimoine auto-entrepreneur</title>
 <meta name="claude:search" content="Outil de cabinet pour auto-entrepreneur et gestionnaire de patrimoine, façon carte métal noir et or : base de clients, suivi des paiements et relances, livre des recettes, contrats d'assurance, gestion des sinistres, aide aux contrats par IA selon le pays et la loi, cotisations, enveloppes d'épargne et simulateur. Exemple fictif, sans conseil juridique ni financier.">
-<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style id="pf">@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(poppins-700.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(poppins-800.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--bg:#0d0d10;--pan:#17171c;--pan2:#22222a;--ink:#f3efe6;--mut:#a7a3b0;--gold:#d4af5a;--gold2:#8f7230;--grn:#6ad19a;--red:#ff7a7a;--org:#f0a84a}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f2ee;--pan:#fff;--pan2:#ece8e0;--ink:#17161b;--mut:#5f5b66;--gold:#9c7a2a;--gold2:#c9a54a;--grn:#1f8a55;--red:#c0392b;--org:#b86a10}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.caps{font-family:"Josefin Sans",Manrope,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.caps{font-family:"Poppins",Poppins,sans-serif}
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{background:var(--pan2);border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:16px;width:100%;min-height:44px}
 textarea{min-height:110px;resize:vertical}
@@ -22,13 +22,13 @@ button:disabled{opacity:.45;cursor:default}
 a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="canonical" href="https://nassdb75.github.io/portefeuille-patrimoine.html"><meta property="og:image" content="https://nassdb75.github.io/partage.jpg"><style id="nr">.sk{position:absolute;left:12px;top:-90px;z-index:999;background:#F2B301!important;color:#141216!important;padding:14px 20px;border-radius:0 0 10px 10px;font-weight:700}.sk:focus{top:0}h1:focus{outline:0}</style></head>
+<body><a class="sk" href="#netV">Aller au contenu</a>
 
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 4px;max-width:1100px;margin:0 auto}
-.brand{font-family:"Josefin Sans";letter-spacing:2px;font-size:15px;color:var(--gold);font-weight:700}
+.brand{font-family:"Poppins";letter-spacing:2px;font-size:15px;color:var(--gold);font-weight:700}
 .sample{font-size:13px;color:var(--mut)}
 nav.tabs{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--pan2)}
 nav.tabs .in{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:6px 12px}
@@ -74,8 +74,8 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 .card .seal{position:absolute;right:-30px;top:50%;transform:translateY(-50%);width:210px;height:210px;border-radius:50%;border:1px solid rgba(212,175,90,.25);box-shadow:inset 0 0 0 18px rgba(212,175,90,.05)}
 .card .chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#f0d58a,#9c7a2a);margin-top:22px;position:relative}
 .card .chip::after{content:"";position:absolute;inset:8px 12px;border:1px solid rgba(0,0,0,.35);border-radius:3px}
-.card .t{font-family:"Josefin Sans";letter-spacing:3px;font-size:13px;color:#d4af5a}
-.card .name{position:absolute;left:22px;bottom:20px;font-family:"Josefin Sans";letter-spacing:2px;font-size:15px;text-transform:uppercase}
+.card .t{font-family:"Poppins";letter-spacing:3px;font-size:13px;color:#d4af5a}
+.card .name{position:absolute;left:22px;bottom:20px;font-family:"Poppins";letter-spacing:2px;font-size:15px;text-transform:uppercase}
 .card .pts{position:absolute;right:22px;bottom:20px;text-align:right;font-size:12px;letter-spacing:1px}
 .card .pts b{display:block;font-size:20px;color:#d4af5a}
 .net small{color:var(--mut);display:block;font-size:14px}

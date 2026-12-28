@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coffee Club Tycoon</title>
 <meta name="claude:search" content="Jeu de gestion en temps réel d'un coffee shop et social club fictif, réservé aux adultes. On cultive des variétés imaginaires en serre, on sert les clients du club animé en direct, on livre des clubs partenaires et on lance des soirées et campagnes pour la réputation, en respectant inspections et limites de stock. Ambiance néon violette, façon tycoon ou simulation de commerce.">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style id="pf">@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(poppins-700.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(poppins-800.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--bg:#120a24;--pan:#1d1238;--pan2:#2a1a4f;--ink:#f1eaff;--mut:#b7a6dd;--acc:#b16cff;--grn:#5fe08a;--gold:#ffc93c;--red:#ff5d73}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#07040f;color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#07040f;color:var(--ink);font:600 15px/1.35 Poppins,system-ui,sans-serif;overflow:hidden}
 #app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
-.bg{font-family:Bungee,Nunito,sans-serif;letter-spacing:.3px}
+.bg{font-family:Poppins,Poppins,sans-serif;letter-spacing:.3px}
 button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer;min-height:40px;background:var(--pan2);padding:6px 12px}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="canonical" href="https://nassdb75.github.io/coffee-club.html"><meta property="og:image" content="https://nassdb75.github.io/partage.jpg"><style id="nr">.sk{position:absolute;left:12px;top:-90px;z-index:999;background:#F2B301!important;color:#141216!important;padding:14px 20px;border-radius:0 0 10px 10px;font-weight:700}.sk:focus{top:0}h1:focus{outline:0}</style></head>
+<body><a class="sk" href="#contenu">Aller au contenu</a>
 <div id="app">
 
 <style>
@@ -99,7 +99,7 @@ h3{margin:14px 0 6px;font-size:15px}
 #gate .go{font-size:20px;padding:12px 26px;background:var(--acc);color:#120a24;min-height:54px}
 </style>
 <div id="gate">
-  <h1 class="bg">Coffee Club<br>Tycoon</h1>
+  <h1 id="contenu" tabindex="-1" class="bg">Coffee Club<br>Tycoon</h1>
   <p>Gérez un coffee shop social club en temps réel : serre, club, livraisons aux clubs partenaires, soirées et réputation.</p>
   <p class="note" style="text-align:left">Jeu de gestion fictif réservé aux adultes (18 ans et plus). Variétés, lieux et chiffres sont imaginaires. Aucune incitation à la consommation ; les lois varient selon les pays.</p>
   <button class="go bg" id="enter">J'ai 18 ans ou plus · Jouer</button>
@@ -374,7 +374,7 @@ function drawScene(t){
  for(let i=0;i<10;i++)for(let j=0;j<6;j++){cx.fillStyle=(i+j)&1?'#24164a':'#2b1b57';cx.fillRect(i*40,j*40,40,40)}
  // mur et néon
  cx.fillStyle='#160d30';cx.fillRect(0,0,W,40);
- const fl=Math.sin(t*9)>-.95;cx.font='16px Bungee';cx.textAlign='center';cx.shadowColor='#b16cff';cx.shadowBlur=fl?14:0;cx.fillStyle=fl?'#e3c8ff':'#5b3f8a';cx.fillText('SOCIAL CLUB',300,26);cx.shadowBlur=0;
+ const fl=Math.sin(t*9)>-.95;cx.font='16px Poppins';cx.textAlign='center';cx.shadowColor='#b16cff';cx.shadowBlur=fl?14:0;cx.fillStyle=fl?'#e3c8ff':'#5b3f8a';cx.fillText('SOCIAL CLUB',300,26);cx.shadowBlur=0;
  // bar
  cx.fillStyle='#5b2f1a';cx.fillRect(40,40,190,16);cx.fillStyle='#8a4a28';cx.fillRect(40,40,190,4);
  cx.fillStyle='#c9c9d6';cx.fillRect(60,30,22,12);circle(71,28,3,'#333');
@@ -395,9 +395,9 @@ function drawScene(t){
   circle(c.x,c.y+b,8,c.col);circle(c.x,c.y-3+b,5,'#f0c9a0');
   if(c.member){cx.strokeStyle='#ffc93c';cx.lineWidth=1.5;cx.beginPath();cx.arc(c.x,c.y+b,9.5,0,7);cx.stroke()}
   if(c.st==='sit'){cx.fillStyle='#fff';cx.fillRect(c.x+6,c.y-2,5,5);cx.fillStyle='rgba(255,255,255,.35)';circle(c.x+8,c.y-6-(t*8+c.bob)%6,1.5,'rgba(255,255,255,.4)')}
-  if(c.st==='q'&&c.wait>30){cx.fillStyle='#ff5d73';cx.font='10px Nunito';cx.fillText('!',c.x,c.y-14)}}
- if(!isOpen()){cx.fillStyle='rgba(5,2,12,.6)';cx.fillRect(0,0,W,HS);cx.fillStyle='#fff';cx.font='22px Bungee';cx.fillText('FERMÉ',W/2,HS/2);cx.font='12px Nunito';cx.fillText('Réouverture à 9 h',W/2,HS/2+18)}
- if(S.speed===0){cx.fillStyle='rgba(255,255,255,.85)';cx.font='12px Nunito';cx.textAlign='left';cx.fillText('Pause',8,HS-8)}
+  if(c.st==='q'&&c.wait>30){cx.fillStyle='#ff5d73';cx.font='10px Poppins';cx.fillText('!',c.x,c.y-14)}}
+ if(!isOpen()){cx.fillStyle='rgba(5,2,12,.6)';cx.fillRect(0,0,W,HS);cx.fillStyle='#fff';cx.font='22px Poppins';cx.fillText('FERMÉ',W/2,HS/2);cx.font='12px Poppins';cx.fillText('Réouverture à 9 h',W/2,HS/2+18)}
+ if(S.speed===0){cx.fillStyle='rgba(255,255,255,.85)';cx.font='12px Poppins';cx.textAlign='left';cx.fillText('Pause',8,HS-8)}
 }
 
 // ---------- boucle
